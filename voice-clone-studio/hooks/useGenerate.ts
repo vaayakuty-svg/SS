@@ -29,7 +29,7 @@ export function useGenerate() {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const xhrRef = useRef<XMLHttpRequest | null>(null);
-  const tickRef = useRef<ReturnType<typeof setInterval>>();
+  const tickRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
   const reset = () => {
     clearInterval(tickRef.current);

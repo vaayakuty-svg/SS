@@ -1,6 +1,6 @@
 # 🎙️ Voice Clone Studio
 
-A modern, dark-mode studio for **instant voice cloning** and **multilingual text-to-speech** (English, Malayalam, Hindi, Tamil and more), built with Next.js 14 (App Router), TypeScript and Tailwind CSS.
+A modern, dark-mode studio for **instant voice cloning** and **multilingual text-to-speech** (English, Malayalam, Hindi, Tamil and more), built with Next.js 15 (App Router), TypeScript and Tailwind CSS.
 
 - **Reference voice:** upload MP3/WAV/M4A, record in the browser (live timer, level meter, preview), or pick a built-in sample voice
 - **Prompt box:** character counter, language and model selectors, and stability, similarity and speed sliders
@@ -112,6 +112,18 @@ To add another provider, for example a self-hosted XTTS or F5-TTS server:
 2. Throw `ProviderError(message, status, code)` for errors that should be shown to the user.
 3. Return the new provider from `getVoiceProvider()`.
 
+## Deploying to Cloudflare Workers
+
+The app runs on Cloudflare Workers through the [OpenNext adapter](https://opennext.js.org/cloudflare).
+
+```bash
+npx wrangler login                      # once
+npx wrangler secret put VOICE_API_KEY   # optional; without it the site runs in mock mode
+npm run deploy                          # build + deploy (wrangler.jsonc)
+```
+
+`npm run deploy:embedded` is an alternative that bundles the static files (about 1 MB) into the worker itself (`wrangler.embedded.jsonc` + `cloudflare/embedded-worker.js`). Use it only where Wrangler's separate static-asset upload step isn't possible. `npm run preview` runs the worker locally in Cloudflare's runtime.
+
 ## Scripts
 
 | Command | Purpose |
@@ -119,6 +131,7 @@ To add another provider, for example a self-hosted XTTS or F5-TTS server:
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and server |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript checks |
+| `npm run preview` / `npm run deploy` | Cloudflare local preview / deploy |
 
 ## Notes and limits
 
@@ -126,3 +139,4 @@ To add another provider, for example a self-hosted XTTS or F5-TTS server:
 - For good clones, use 30 s – 2 min of clean, single-speaker speech with no music.
 - History is kept in memory for the current tab only. Refreshing the page clears it.
 - On Vercel, `/api/generate` sets `maxDuration = 60`. Long texts on slow plans may need a higher limit.
+- On Cloudflare, the free Workers plan's CPU limit is enough for live mode, where ElevenLabs does the work. Mock-mode synthesis of very long texts may need the paid plan.

@@ -121,7 +121,7 @@ export default function Studio({ mode }: { mode: VoiceMode }) {
       {mode === "mock" && (
         <p className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-4 py-2.5 text-xs text-amber-200/90">
           Running without <code className="font-mono">VOICE_API_KEY</code>: generations return synthetic test audio (not real
-          speech) so you can try the full workflow. Add your key to <code className="font-mono">.env.local</code> to go live.
+          speech) so you can try the full workflow. Set it in <code className="font-mono">.env.local</code> (or as a Cloudflare secret) to go live.
         </p>
       )}
 
