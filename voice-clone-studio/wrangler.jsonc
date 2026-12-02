@@ -1,0 +1,23 @@
+{
+  // Cloudflare Workers config, used by `npm run deploy` (OpenNext adapter).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "voice-clone-studio",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "voice-clone-studio" }],
+  "observability": { "enabled": true },
+  // Workers AI: free real voices (Deepgram Aura-2) when no ElevenLabs key is set.
+  "ai": { "binding": "AI" },
+  // Non-secret settings. Set the API key as a secret instead:
+  //   npx wrangler secret put VOICE_API_KEY
+  "vars": {
+    "VOICE_PROVIDER": "auto",
+    "ELEVENLABS_DELETE_CLONED_VOICES": "true",
+    "ELEVENLABS_OUTPUT_FORMAT": "mp3_44100_128"
+  }
+}

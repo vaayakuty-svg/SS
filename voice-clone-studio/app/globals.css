@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-studio-bg text-zinc-100 antialiased;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Malayalam",
+    "Helvetica Neue", Arial, sans-serif;
+  background-image: radial-gradient(60rem 30rem at 10% -10%, rgba(139, 92, 246, 0.12), transparent 60%),
+    radial-gradient(50rem 25rem at 100% 0%, rgba(34, 211, 238, 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-studio-border bg-studio-panel/80 p-4 shadow-xl shadow-black/20 backdrop-blur sm:p-5;
+  }
+  .card-title {
+    @apply flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-zinc-300;
+  }
+  .label {
+    @apply text-xs font-medium uppercase tracking-wide text-studio-muted;
+  }
+  .input {
+    @apply w-full rounded-xl border border-studio-border bg-studio-raised px-3 py-2 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-studio-accent focus:ring-2 focus:ring-studio-accent/30;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-accent/60 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-lg shadow-violet-900/30 hover:brightness-110;
+  }
+  .btn-secondary {
+    @apply btn border border-studio-border bg-studio-raised text-zinc-200 hover:border-zinc-600 hover:bg-zinc-800;
+  }
+  .btn-ghost {
+    @apply btn text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100;
+  }
+  .icon-btn {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-accent/60 disabled:opacity-40;
+  }
+}
+
+/* Range sliders */
+input[type="range"].slider {
+  @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-zinc-800;
+  background-image: linear-gradient(to right, #8b5cf6, #22d3ee);
+  background-size: var(--fill, 50%) 100%;
+  background-repeat: no-repeat;
+}
+input[type="range"].slider::-webkit-slider-thumb {
+  @apply h-4 w-4 appearance-none rounded-full border-2 border-white bg-violet-500 shadow;
+}
+input[type="range"].slider::-moz-range-thumb {
+  @apply h-4 w-4 rounded-full border-2 border-white bg-violet-500 shadow;
+}
+input[type="range"].slider:focus-visible {
+  @apply outline-none ring-2 ring-studio-accent/50;
+}
