@@ -1,6 +1,7 @@
 import "server-only";
 import { findSample } from "@/lib/catalog";
 import type { AiBinding } from "../config";
+import { mapLimit, splitText } from "../text-chunks";
 import { ProviderError, type AudioResult, type GenerateInput, type VoiceProvider } from "./types";
 
 /**
@@ -9,7 +10,7 @@ import { ProviderError, type AudioResult, type GenerateInput, type VoiceProvider
  * keep long texts fast.
  */
 const MAX_CHARS_PER_REQUEST = 300;
-const MAX_PARALLEL = 8;
+const MAX_PARALLEL = 16;
 
 /** Deepgram Aura-2 models on Workers AI, by language. */
 const AURA_MODELS: Record<string, string> = {
@@ -89,55 +90,16 @@ export class CloudflareAiProvider implements VoiceProvider {
   }
 }
 
-/** Like Promise.all over `items`, but with at most `limit` calls running at once. Keeps order. */
-async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const i = next++;
-      results[i] = await fn(items[i]);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
-  return results;
-}
-
-/** Split text into chunks of at most `max` characters, preferring sentence, then word boundaries. */
-export function splitText(text: string, max: number): string[] {
-  const sentences = text.match(/[^.!?।\n]+[.!?।]*[\s]*|\n+/gu) ?? [text];
-  const chunks: string[] = [];
-  let current = "";
-  const push = () => {
-    if (current.trim()) chunks.push(current.trim());
-    current = "";
-  };
-  for (const sentence of sentences) {
-    if ((current + sentence).length <= max) {
-      current += sentence;
-      continue;
-    }
-    push();
-    if (sentence.length <= max) {
-      current = sentence;
-      continue;
-    }
-    // A single very long sentence: fall back to word boundaries, then hard cuts.
-    for (const word of sentence.split(/(\s+)/)) {
-      if ((current + word).length > max) push();
-      if (word.length > max) {
-        for (let i = 0; i < word.length; i += max) chunks.push(word.slice(i, i + max));
-      } else current += word;
-    }
-  }
-  push();
-  return chunks.length ? chunks : [text.slice(0, max)];
-}
-
 function mapAiError(err: unknown): ProviderError {
   const msg = err instanceof Error ? err.message : String(err);
   if (/character limit|too long|413/i.test(msg))
     return new ProviderError("That text is too long for the free voice. Try a shorter text.", 413, "text_too_long");
+  if (/daily free allocation|4006/i.test(msg))
+    return new ProviderError(
+      "Today's free voice allowance (about 3,500 characters a day) is used up. It resets at 5:30 AM India time (midnight UTC). For more, add an ElevenLabs key or upgrade to Cloudflare Workers Paid.",
+      429,
+      "daily_allowance_used",
+    );
   if (/quota|neurons|daily|429|capacity|rate limit/i.test(msg))
     return new ProviderError("Today's free voice allowance is used up or busy. Please try again later.", 429, "ai_limit");
   return new ProviderError("The free voice service had a problem. Please try again.", 502, "ai_error");

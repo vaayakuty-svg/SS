@@ -5,8 +5,8 @@
 import type { VoiceSettings } from "./types";
 
 export const LIMITS = {
-  /** Max characters per generation (kept well under every model's hard limit). */
-  maxTextChars: 2500,
+  /** Max characters per generation. Longer texts are split into chunks server-side. */
+  maxTextChars: 10000,
   /** Max reference audio upload size. */
   maxUploadBytes: 10 * 1024 * 1024,
   /** Recording limits (seconds). ElevenLabs recommends 1–2 min of clean speech. */

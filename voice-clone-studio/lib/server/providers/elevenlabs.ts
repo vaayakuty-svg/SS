@@ -2,7 +2,16 @@ import "server-only";
 import { clamp, findModel, findSample } from "@/lib/catalog";
 import type { VoiceSettings } from "@/lib/types";
 import type { ServerConfig } from "../config";
+import { mapLimit, splitText } from "../text-chunks";
 import { ProviderError, type AudioResult, type GenerateInput, type VoiceProvider } from "./types";
+
+/**
+ * Per-request character budget. ElevenLabs' own limits vary by model (v3 is the
+ * smallest), so long texts are split into chunks of this size and joined.
+ */
+const MAX_CHARS_PER_REQUEST = 2500;
+/** Low concurrency: ElevenLabs plans allow only a few simultaneous requests. */
+const MAX_PARALLEL = 2;
 
 /**
  * ElevenLabs provider.
@@ -79,8 +88,27 @@ export class ElevenLabsProvider implements VoiceProvider {
     const model = findModel(input.modelId);
     if (!model || model.provider !== "elevenlabs") throw new ProviderError("Please choose an ElevenLabs model.", 400, "invalid_model");
 
+    const chunks = splitText(input.text, MAX_CHARS_PER_REQUEST);
+    const parts = await mapLimit(chunks, MAX_PARALLEL, (text) => this.synthesizeChunk(voiceId, text, model, input));
+    if (parts.length === 1) return parts[0];
+    // MP3 frames can simply be concatenated.
+    const audio = new Uint8Array(parts.reduce((n, p) => n + p.audio.byteLength, 0));
+    let offset = 0;
+    for (const p of parts) {
+      audio.set(p.audio, offset);
+      offset += p.audio.byteLength;
+    }
+    return { audio, mimeType: parts[0].mimeType };
+  }
+
+  private async synthesizeChunk(
+    voiceId: string,
+    text: string,
+    model: NonNullable<ReturnType<typeof findModel>>,
+    input: GenerateInput,
+  ): Promise<AudioResult> {
     const body: Record<string, unknown> = {
-      text: input.text,
+      text,
       model_id: model.id,
       voice_settings: buildVoiceSettings(input.settings, model.supportsSpeed, model.discreteStability),
     };

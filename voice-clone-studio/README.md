@@ -6,7 +6,7 @@ A modern, dark-mode studio for **instant voice cloning** and **multilingual text
 - **Prompt box:** character counter, language and model selectors, and stability, similarity and speed sliders
 - **Generation:** a server API route calls **ElevenLabs Instant Voice Cloning + TTS**, showing upload and processing progress, a cancel button and friendly error messages
 - **Output:** a custom waveform player, a **Download Audio** button and session history (replay, download, reuse, delete)
-- **Free mode (Cloudflare):** with no API key, the sample voices speak for real (English & Spanish) through Deepgram Aura-2 on Cloudflare Workers AI. There is no cloning in this mode.
+- **Free mode (Cloudflare):** with no API key, the sample voices speak for real (English & Spanish) through Deepgram Aura-2 on Cloudflare Workers AI. There is no cloning in this mode. On the Workers Free plan, the daily 10,000-neuron allowance covers roughly 3,500 characters of speech per day (resets at 00:00 UTC). Workers Paid lifts this (about $0.03 per 1,000 characters).
 - **Mock mode:** with neither a key nor Cloudflare AI (e.g. `npm run dev`), the full UI still works with synthetic test audio
 - **Consent:** an ethics notice, plus a required permission checkbox before cloning an uploaded or recorded voice
 
@@ -138,7 +138,7 @@ npm run deploy                          # build + deploy (wrangler.jsonc)
 
 ## Notes and limits
 
-- Text is capped at 2,500 characters. Uploads are capped at 10 MB. Recordings are capped at 2 minutes.
+- Text is capped at 10,000 characters. Long texts are split at sentence boundaries into chunks (300 chars for free voices, 2,500 for ElevenLabs), voiced in parallel and joined into one MP3. Uploads are capped at 10 MB. Recordings are capped at 2 minutes.
 - For good clones, use 30 s – 2 min of clean, single-speaker speech with no music.
 - History is kept in memory for the current tab only. Refreshing the page clears it.
 - On Vercel, `/api/generate` sets `maxDuration = 60`. Long texts on slow plans may need a higher limit.

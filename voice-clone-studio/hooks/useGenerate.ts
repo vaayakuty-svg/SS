@@ -71,11 +71,13 @@ export function useGenerate() {
       const startServerPhase = () => {
         setStage(isClone ? "cloning" : "synthesizing");
         const started = Date.now();
+        // Longer text → slower easing, so the bar doesn't sit at 92% for ages.
+        const tau = 4 + p.text.length / 500;
         clearInterval(tickRef.current);
         tickRef.current = setInterval(() => {
           const t = (Date.now() - started) / 1000;
           // Ease from 30% towards 92% asymptotically.
-          setProgress(30 + 62 * (1 - Math.exp(-t / 4)));
+          setProgress(30 + 62 * (1 - Math.exp(-t / tau)));
           if (isClone && t > 2.5) setStage((s) => (s === "cloning" ? "synthesizing" : s));
         }, 150);
       };
@@ -123,7 +125,7 @@ export function useGenerate() {
         fail(message);
       };
 
-      xhr.timeout = 120_000;
+      xhr.timeout = 300_000; // long texts (up to 10,000 chars) can take a while
       xhr.send(form);
     });
   }, []);

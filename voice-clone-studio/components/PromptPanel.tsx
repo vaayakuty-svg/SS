@@ -61,6 +61,13 @@ export default function PromptPanel(p: Props) {
         </span>
       </div>
 
+      {p.mode === "free" && count > 3000 && (
+        <p className="mt-2 text-xs text-amber-300">
+          Free voices allow about 3,500 characters per day in total. Long texts need an ElevenLabs key or Cloudflare
+          Workers Paid.
+        </p>
+      )}
+
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label htmlFor="language" className="label mb-1.5 block">
