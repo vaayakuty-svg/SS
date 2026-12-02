@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Speak — Text to Speech</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;700;900&display=swap">
 <style>
   :root { --bg:#fff; --fg:#000; --mute:#666; --line:#000; }
   body.dark { --bg:#000; --fg:#fff; --mute:#999; --line:#fff; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body {
     background:var(--bg); color:var(--fg);
-    font-family:"Helvetica Neue", Arial, sans-serif;
+    font-family:"Helvetica Neue", Arial, "Noto Sans Malayalam", sans-serif;
     min-height:100vh; display:flex; flex-direction:column;
     transition:background .3s, color .3s;
   }
@@ -35,7 +36,7 @@
   }
   textarea:focus { box-shadow:6px 6px 0 var(--fg); }
   .meta { display:flex; justify-content:space-between; color:var(--mute); font-size:13px; margin:8px 0 28px; }
-  .controls { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:16px; margin-bottom:28px; }
+  .controls { display:grid; grid-template-columns:1fr 2fr 1fr 1fr 1fr; gap:16px; margin-bottom:28px; }
   label { display:block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
   select {
     width:100%; padding:12px; border:2px solid var(--line); background:var(--bg); color:var(--fg);
@@ -61,11 +62,13 @@
   .preview.on { display:block; }
   .preview mark { background:var(--fg); color:var(--bg); padding:0 2px; }
   .warn { border:2px dashed var(--line); padding:16px; margin-bottom:24px; display:none; }
+  .note { border:2px dashed var(--line); padding:14px 16px; margin-bottom:24px; font-size:14px; display:none; }
+  .note.on { display:block; }
   footer { border-top:2px solid var(--line); padding:20px 40px; font-size:12px; color:var(--mute); text-align:center; }
   @media (max-width:640px) {
     header { padding:18px 20px; }
     .controls { grid-template-columns:1fr 1fr; }
-    .controls .voice { grid-column:1 / -1; }
+    .controls .voice, .controls .lang { grid-column:1 / -1; }
   }
 </style>
 </head>
@@ -81,15 +84,20 @@
 
   <div class="warn" id="warn">Your browser doesn't support speech synthesis. Try Chrome, Edge or Safari.</div>
 
-  <textarea id="text" placeholder="Start typing here...">Welcome to Speak. Type any text in this box, choose a voice, and press play to hear it read aloud.</textarea>
+  <textarea id="text" placeholder="Start typing here...">നമസ്കാരം! സ്പീക്കിലേക്ക് സ്വാഗതം. ഇവിടെ എന്തെങ്കിലും ടൈപ്പ് ചെയ്ത് പ്ലേ അമർത്തുക.</textarea>
   <div class="meta"><span id="count">0 characters · 0 words</span><span>Ctrl + Enter to play</span></div>
 
   <div class="controls">
+    <div class="lang"><label>Language</label><select id="lang">
+      <option value="ml">Malayalam · മലയാളം</option><option value="en">English</option><option value="hi">Hindi · हिन्दी</option>
+      <option value="ta">Tamil · தமிழ்</option><option value="ar">Arabic · العربية</option><option value="all">All languages</option></select></div>
     <div class="voice"><label>Voice</label><select id="voice"></select></div>
     <div><label>Speed <span class="val" id="rateV">1.0</span></label><input type="range" id="rate" min="0.5" max="2" step="0.1" value="1"></div>
     <div><label>Pitch <span class="val" id="pitchV">1.0</span></label><input type="range" id="pitch" min="0" max="2" step="0.1" value="1"></div>
     <div><label>Volume <span class="val" id="volV">100</span></label><input type="range" id="vol" min="0" max="1" step="0.05" value="1"></div>
   </div>
+
+  <div class="note" id="note"></div>
 
   <div class="buttons">
     <button class="btn primary" id="play">▶ Play</button>
@@ -109,20 +117,42 @@ const $ = id => document.getElementById(id);
 const synth = window.speechSynthesis;
 const text = $('text'), voiceSel = $('voice');
 let voices = [], speaking = false, paused = false;
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
 if (!synth) { $('warn').style.display = 'block'; $('play').disabled = true; }
 
+const FEMALE = /sobhana|female|woman|mlf|swara|kalpana|heera|zira|samantha|aria|jenny|pallavi|hoda|zariyah/i;
+const MALE = /midhun|\bmale\b|mlm|ravi|hemant|david|mark|guy|valluvar|naayf/i;
+const langSel = $('lang');
+try { langSel.value = localStorage.getItem('tts-lang') || 'ml'; } catch (e) {}
+const short = n => n.replace(/^Microsoft /, '').replace(/ Online \(Natural\)/, '').replace(/ - [^-]+$/, '') || n;
+const gender = v => FEMALE.test(v.name) ? ' · Female' : MALE.test(v.name) ? ' · Male' : '';
+
 function loadVoices() {
   voices = synth.getVoices().sort((a, b) => a.lang.localeCompare(b.lang));
-  const prev = voiceSel.value;
-  voiceSel.innerHTML = voices.map((v, i) =>
-    `<option value="${i}">${v.name} (${v.lang})${v.default ? ' — default' : ''}</option>`).join('')
-    || '<option value="">System default voice</option>';
-  const saved = localStorage.getItem('tts-voice');
-  const idx = voices.findIndex(v => v.name === (saved || prev));
-  const def = voices.findIndex(v => v.default);
-  if (voices.length) voiceSel.value = idx >= 0 ? idx : (def >= 0 ? def : 0);
+  const L = langSel.value;
+  const list = voices.map((v, i) => [v, i]).filter(([v]) => L === 'all' || v.lang.toLowerCase().startsWith(L));
+  // female voices first
+  list.sort((a, b) => FEMALE.test(b[0].name) - FEMALE.test(a[0].name));
+  voiceSel.innerHTML = list.map(([v, i]) =>
+    `<option value="${i}">${esc(short(v.name))} (${v.lang})${gender(v)}</option>`).join('')
+    || '<option value="">Device default voice</option>';
+  let saved = null; try { saved = localStorage.getItem('tts-voice'); } catch (e) {}
+  const pick = list.find(([v]) => v.name === saved) || list.find(([v]) => FEMALE.test(v.name)) || list[0];
+  if (pick) voiceSel.value = pick[1];
+  const note = $('note');
+  if (L === 'ml' && !list.length) {
+    note.innerHTML = '<b>No Malayalam voice found on this device.</b> For a Malayalam female voice, open this page in <b>Microsoft Edge</b> (voice “Sobhana”) or in <b>Chrome on Android</b> with Malayalam installed in Google Text-to-Speech settings.';
+    note.classList.add('on');
+  } else if (L === 'ml' && !list.some(([v]) => FEMALE.test(v.name))) {
+    note.textContent = 'Malayalam voice found, but no female Malayalam voice is listed on this device. In Microsoft Edge choose “Sobhana”.';
+    note.classList.add('on');
+  } else note.classList.remove('on');
 }
+langSel.addEventListener('change', () => {
+  try { localStorage.setItem('tts-lang', langSel.value); localStorage.removeItem('tts-voice'); } catch (e) {}
+  loadVoices();
+});
 if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
 
 function updateCount() {
@@ -135,10 +165,9 @@ text.addEventListener('input', updateCount); updateCount();
   .forEach(([s, l, f]) => $(s).addEventListener('input', e => $(l).textContent = f(e.target.value)));
 
 voiceSel.addEventListener('change', () => {
-  const v = voices[voiceSel.value]; if (v) localStorage.setItem('tts-voice', v.name);
+  const v = voices[voiceSel.value]; try { if (v) localStorage.setItem('tts-voice', v.name); } catch (e) {}
 });
 
-const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
 function setState(state) {
   speaking = state !== 'idle'; paused = state === 'paused';
@@ -156,7 +185,7 @@ function play() {
   synth.cancel();
   const u = new SpeechSynthesisUtterance(content);
   const v = voices[voiceSel.value];
-  if (v) { u.voice = v; u.lang = v.lang; }
+  if (v) { u.voice = v; u.lang = v.lang; } else if (langSel.value !== 'all') u.lang = {ml:'ml-IN',en:'en-US',hi:'hi-IN',ta:'ta-IN',ar:'ar-SA'}[langSel.value];
   u.rate = +$('rate').value; u.pitch = +$('pitch').value; u.volume = +$('vol').value;
   const pv = $('preview'); pv.innerHTML = esc(content); pv.classList.add('on');
   u.onstart = () => setState('speaking');
@@ -183,10 +212,11 @@ const theme = $('theme');
 function applyTheme(dark) {
   document.body.classList.toggle('dark', dark);
   theme.textContent = dark ? 'Light mode' : 'Dark mode';
-  localStorage.setItem('tts-dark', dark ? '1' : '0');
+  try { localStorage.setItem('tts-dark', dark ? '1' : '0'); } catch (e) {}
 }
 theme.onclick = () => applyTheme(!document.body.classList.contains('dark'));
-applyTheme(localStorage.getItem('tts-dark') === '1');
+let d = false; try { d = localStorage.getItem('tts-dark') === '1'; } catch (e) {}
+applyTheme(d);
 </script>
 </body>
 </html>
