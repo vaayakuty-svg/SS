@@ -2,8 +2,12 @@
  * Types shared between the browser and the server.
  */
 
-/** "live" = a real provider (ElevenLabs) is configured; "mock" = synthetic fallback. */
-export type VoiceMode = "live" | "mock";
+/**
+ * "live" = ElevenLabs key configured (cloning + all languages).
+ * "free" = no key, but Cloudflare Workers AI is available (real speech, built-in voices only).
+ * "mock" = neither; synthetic test audio so the UI can be tried.
+ */
+export type VoiceMode = "live" | "free" | "mock";
 
 /** User-adjustable synthesis controls (all normalised; see lib/catalog.ts for ranges). */
 export interface VoiceSettings {

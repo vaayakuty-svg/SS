@@ -9,6 +9,8 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "voice-clone-studio" }],
   "observability": { "enabled": true },
+  // Workers AI: free real voices (Deepgram Aura-2) when no ElevenLabs key is set.
+  "ai": { "binding": "AI" },
   "vars": {
     "VOICE_PROVIDER": "auto",
     "ELEVENLABS_DELETE_CLONED_VOICES": "true",

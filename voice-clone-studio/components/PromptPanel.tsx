@@ -1,10 +1,11 @@
 "use client";
 import { RotateCcw, Sparkles } from "lucide-react";
-import { DEFAULT_SETTINGS, LANGUAGES, LIMITS, MODELS, SETTING_RANGES, findModel } from "@/lib/catalog";
-import type { VoiceSettings } from "@/lib/types";
+import { DEFAULT_SETTINGS, LANGUAGES, LIMITS, SETTING_RANGES, findModel, modelsForMode } from "@/lib/catalog";
+import type { VoiceMode, VoiceSettings } from "@/lib/types";
 import Slider from "./Slider";
 
 interface Props {
+  mode: VoiceMode;
   text: string;
   onTextChange: (t: string) => void;
   language: string;
@@ -21,6 +22,8 @@ export default function PromptPanel(p: Props) {
   const count = [...p.text].length;
   const over = count > LIMITS.maxTextChars;
   const model = findModel(p.modelId);
+  const models = modelsForMode(p.mode);
+  const fixedSettings = model?.provider === "cloudflare";
   const sample = LANGUAGES.find((l) => l.code === p.language)?.sample ?? "";
 
   return (
@@ -65,9 +68,10 @@ export default function PromptPanel(p: Props) {
           </label>
           <select id="language" className="input" value={p.language} onChange={(e) => p.onLanguageChange(e.target.value)} disabled={p.disabled}>
             {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
+              <option key={l.code} value={l.code} disabled={!models.some((m) => m.languages.includes(l.code))}>
                 {l.label}
                 {l.native ? ` · ${l.native}` : ""}
+                {!models.some((m) => m.languages.includes(l.code)) ? " (needs ElevenLabs key)" : ""}
               </option>
             ))}
           </select>
@@ -77,7 +81,7 @@ export default function PromptPanel(p: Props) {
             Model
           </label>
           <select id="model" className="input" value={p.modelId} onChange={(e) => p.onModelChange(e.target.value)} disabled={p.disabled}>
-            {MODELS.map((m) => (
+            {models.map((m) => (
               <option key={m.id} value={m.id} disabled={!m.languages.includes(p.language)}>
                 {m.label}
                 {!m.languages.includes(p.language) ? " (language not supported)" : ""}
@@ -112,7 +116,7 @@ export default function PromptPanel(p: Props) {
             format={(v) => `${Math.round(v * 100)}%`}
             leftLabel="Expressive"
             rightLabel="Stable"
-            disabled={p.disabled}
+            disabled={p.disabled || fixedSettings}
           />
           <Slider
             id="similarity"
@@ -124,7 +128,7 @@ export default function PromptPanel(p: Props) {
             format={(v) => `${Math.round(v * 100)}%`}
             leftLabel="Low"
             rightLabel="High"
-            disabled={p.disabled}
+            disabled={p.disabled || fixedSettings}
           />
           <Slider
             id="speed"
@@ -136,10 +140,12 @@ export default function PromptPanel(p: Props) {
             format={(v) => `${v.toFixed(2)}×`}
             leftLabel="Slower"
             rightLabel="Faster"
-            disabled={p.disabled || (model ? !model.supportsSpeed : false)}
+            disabled={p.disabled || fixedSettings || (model ? !model.supportsSpeed : false)}
           />
         </div>
-        {model && !model.supportsSpeed && (
+        {fixedSettings ? (
+          <p className="mt-3 text-[11px] text-zinc-500">Free voices use fixed settings. The sliders work with an ElevenLabs key.</p>
+        ) : model && !model.supportsSpeed && (
           <p className="mt-3 text-[11px] text-zinc-500">{model.label} ignores the speed setting.</p>
         )}
       </div>

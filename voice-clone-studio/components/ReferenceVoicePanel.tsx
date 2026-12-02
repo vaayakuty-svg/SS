@@ -1,7 +1,7 @@
 "use client";
 import { FileAudio, Library, Mic, Upload, X } from "lucide-react";
 import { useState } from "react";
-import type { ReferenceVoice } from "@/lib/types";
+import type { ReferenceVoice, VoiceMode } from "@/lib/types";
 import { formatBytes, formatTime, probeDuration } from "@/lib/client/audio";
 import AudioPlayer from "./AudioPlayer";
 import FileDropzone from "./FileDropzone";
@@ -11,6 +11,7 @@ import VoiceRecorder from "./VoiceRecorder";
 type Tab = "upload" | "record" | "samples";
 
 interface Props {
+  mode: VoiceMode;
   reference: ReferenceVoice | null;
   onChange: (ref: ReferenceVoice | null) => void;
   consent: boolean;
@@ -24,8 +25,9 @@ const TABS: { id: Tab; label: string; icon: typeof Upload }[] = [
 ];
 
 /** Step 1: choose the voice to clone (upload, record, or built-in sample). */
-export default function ReferenceVoicePanel({ reference, onChange, consent, onConsentChange }: Props) {
-  const [tab, setTab] = useState<Tab>("upload");
+export default function ReferenceVoicePanel({ mode, reference, onChange, consent, onConsentChange }: Props) {
+  // Free mode cannot clone, so start on the built-in voices.
+  const [tab, setTab] = useState<Tab>(mode === "free" ? "samples" : "upload");
   const [error, setError] = useState<string | null>(null);
 
   const replace = (next: ReferenceVoice | null) => {
@@ -63,6 +65,12 @@ export default function ReferenceVoicePanel({ reference, onChange, consent, onCo
           </button>
         ))}
       </div>
+
+      {mode === "free" && tab !== "samples" && (
+        <p className="mb-3 rounded-lg border border-sky-500/20 bg-sky-500/[0.06] px-3 py-2 text-xs text-sky-200/90">
+          Cloning your own voice needs an ElevenLabs key. In free mode, use the <strong>Samples</strong> tab.
+        </p>
+      )}
 
       <div role="tabpanel">
         {tab === "upload" && (

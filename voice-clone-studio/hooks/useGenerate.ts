@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
-import type { ApiErrorBody, ReferenceVoice, VoiceSettings } from "@/lib/types";
+import type { ApiErrorBody, ReferenceVoice, VoiceMode, VoiceSettings } from "@/lib/types";
 
 export type GenerateStage = "idle" | "uploading" | "cloning" | "synthesizing" | "finalizing";
 
@@ -16,7 +16,7 @@ export interface GenerateParams {
 export interface GenerateSuccess {
   blob: Blob;
   mimeType: string;
-  mode: "live" | "mock";
+  mode: VoiceMode;
 }
 
 /**
@@ -107,7 +107,8 @@ export function useGenerate() {
           setProgress(100);
           const blob = xhr.response as Blob;
           const mimeType = xhr.getResponseHeader("Content-Type") || blob.type || "audio/mpeg";
-          const mode = xhr.getResponseHeader("X-Voice-Mode") === "live" ? "live" : "mock";
+          const header = xhr.getResponseHeader("X-Voice-Mode");
+          const mode: VoiceMode = header === "live" || header === "free" ? header : "mock";
           setTimeout(() => setStage("idle"), 400);
           resolve({ blob: new Blob([blob], { type: mimeType }), mimeType, mode });
           return;

@@ -6,7 +6,8 @@ A modern, dark-mode studio for **instant voice cloning** and **multilingual text
 - **Prompt box:** character counter, language and model selectors, and stability, similarity and speed sliders
 - **Generation:** a server API route calls **ElevenLabs Instant Voice Cloning + TTS**, showing upload and processing progress, a cancel button and friendly error messages
 - **Output:** a custom waveform player, a **Download Audio** button and session history (replay, download, reuse, delete)
-- **Mock mode:** with no API key set, the full UI still works and returns synthetic test audio
+- **Free mode (Cloudflare):** with no API key, the sample voices speak for real (English & Spanish) through Deepgram Aura-2 on Cloudflare Workers AI. There is no cloning in this mode.
+- **Mock mode:** with neither a key nor Cloudflare AI (e.g. `npm run dev`), the full UI still works with synthetic test audio
 - **Consent:** an ethics notice, plus a required permission checkbox before cloning an uploaded or recorded voice
 
 > ⚠️ Only clone voices you have explicit permission to use.
@@ -31,7 +32,7 @@ Production: `npm run build && npm start`. Requires **Node.js 18.17+**.
 | Variable | Default | Purpose |
 |---|---|---|
 | `VOICE_API_KEY` | *(empty)* | ElevenLabs API key. **Empty means mock mode.** It needs the *Text to Speech* and *Voices (write)* permissions. |
-| `VOICE_PROVIDER` | `auto` | `auto` uses the live provider when a key is set. `mock` forces mock mode. `elevenlabs` forces live mode. |
+| `VOICE_PROVIDER` | `auto` | `auto` picks ElevenLabs when a key is set, otherwise free Cloudflare AI voices when available, otherwise mock. `free` forces Cloudflare voices. `mock` forces mock mode. `elevenlabs` requires a key. |
 | `ELEVENLABS_DELETE_CLONED_VOICES` | `true` | Deletes the temporary clone after each generation, so it doesn't use a voice slot. |
 | `ELEVENLABS_BASE_URL` | `https://api.elevenlabs.io` | Overrides the API host, e.g. for a data-residency region. |
 | `ELEVENLABS_OUTPUT_FORMAT` | `mp3_44100_128` | Output format requested from ElevenLabs. |

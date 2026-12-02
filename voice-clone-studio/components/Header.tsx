@@ -1,4 +1,4 @@
-import { AudioWaveform, FlaskConical, Radio } from "lucide-react";
+import { AudioWaveform, Cloud, FlaskConical, Radio } from "lucide-react";
 import type { VoiceMode } from "@/lib/types";
 
 export default function Header({ mode }: { mode: VoiceMode }) {
@@ -17,6 +17,13 @@ export default function Header({ mode }: { mode: VoiceMode }) {
       {mode === "live" ? (
         <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
           <Radio className="h-3.5 w-3.5" aria-hidden /> Live · ElevenLabs
+        </span>
+      ) : mode === "free" ? (
+        <span
+          className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-300"
+          title="Real speech via Cloudflare Workers AI. Add an ElevenLabs key for cloning and Malayalam."
+        >
+          <Cloud className="h-3.5 w-3.5" aria-hidden /> Free voices · Cloudflare AI
         </span>
       ) : (
         <span

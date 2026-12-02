@@ -54,7 +54,9 @@ export const LANGUAGES: Language[] = [
 ];
 
 export interface Model {
-  id: string; // ElevenLabs model_id
+  id: string; // ElevenLabs model_id, or our own id for Cloudflare
+  /** Which backend runs this model. */
+  provider: "elevenlabs" | "cloudflare";
   label: string;
   description: string;
   /** Language codes this model can speak. */
@@ -72,6 +74,7 @@ const COMMON = ["en", "hi", "ta", "ar", "es", "fr", "de", "ja"];
 export const MODELS: Model[] = [
   {
     id: "eleven_multilingual_v2",
+    provider: "elevenlabs",
     label: "Multilingual v2",
     description: "Most stable & lifelike, 29 languages",
     languages: COMMON,
@@ -81,6 +84,7 @@ export const MODELS: Model[] = [
   },
   {
     id: "eleven_v3",
+    provider: "elevenlabs",
     label: "Eleven v3",
     description: "Most expressive, 70+ languages incl. Malayalam",
     languages: LANGUAGES.map((l) => l.code),
@@ -90,6 +94,7 @@ export const MODELS: Model[] = [
   },
   {
     id: "eleven_flash_v2_5",
+    provider: "elevenlabs",
     label: "Flash v2.5",
     description: "Ultra-low latency, 32 languages",
     languages: COMMON,
@@ -97,7 +102,22 @@ export const MODELS: Model[] = [
     supportsSpeed: true,
     discreteStability: false,
   },
+  {
+    // Free mode: Deepgram Aura-2 running on Cloudflare Workers AI (no API key needed).
+    id: "cf_aura_2",
+    provider: "cloudflare",
+    label: "Aura-2 (free)",
+    description: "Real voices via Cloudflare Workers AI · English & Spanish · no cloning",
+    languages: ["en", "es"],
+    supportsLanguageCode: false,
+    supportsSpeed: false,
+    discreteStability: false,
+  },
 ];
+
+/** Models offered in a given mode (free mode only has the Cloudflare model). */
+export const modelsForMode = (mode: "live" | "free" | "mock") =>
+  MODELS.filter((m) => (mode === "free" ? m.provider === "cloudflare" : m.provider === "elevenlabs"));
 
 /**
  * Built-in sample voices. These map to ElevenLabs *default* (premade) voices, so
@@ -110,6 +130,8 @@ export interface SampleVoice {
   name: string;
   description: string;
   elevenLabsVoiceId: string;
+  /** Deepgram Aura-2 English speaker used in free mode. */
+  auraSpeaker: string;
   mockPitchHz: number;
   gradient: string; // Tailwind classes for the avatar
 }
@@ -120,6 +142,7 @@ export const SAMPLE_VOICES: SampleVoice[] = [
     name: "Sarah",
     description: "Warm, confident · female",
     elevenLabsVoiceId: "EXAVITQu4vr4xnSDxMaL",
+    auraSpeaker: "asteria",
     mockPitchHz: 205,
     gradient: "from-pink-500 to-violet-500",
   },
@@ -128,6 +151,7 @@ export const SAMPLE_VOICES: SampleVoice[] = [
     name: "George",
     description: "Mature storyteller · male",
     elevenLabsVoiceId: "JBFqnCBsd6RMkjVDRZzb",
+    auraSpeaker: "zeus",
     mockPitchHz: 105,
     gradient: "from-amber-500 to-orange-600",
   },
@@ -136,6 +160,7 @@ export const SAMPLE_VOICES: SampleVoice[] = [
     name: "Charlotte",
     description: "Calm, polished · female",
     elevenLabsVoiceId: "XB0fDUnXU5powFXDhCwa",
+    auraSpeaker: "athena",
     mockPitchHz: 190,
     gradient: "from-cyan-400 to-blue-600",
   },
@@ -144,6 +169,7 @@ export const SAMPLE_VOICES: SampleVoice[] = [
     name: "Brian",
     description: "Deep narrator · male",
     elevenLabsVoiceId: "nPczCjzI2devNBz1zQrb",
+    auraSpeaker: "orion",
     mockPitchHz: 95,
     gradient: "from-emerald-400 to-teal-600",
   },
@@ -162,6 +188,7 @@ export const findLanguage = (code: string) => LANGUAGES.find((l) => l.code === c
 export const findSample = (id: string) => SAMPLE_VOICES.find((s) => s.id === id);
 
 /** First model that supports a language (used when the user switches language). */
-export const modelsForLanguage = (code: string) => MODELS.filter((m) => m.languages.includes(code));
+export const modelsForLanguage = (code: string, mode: "live" | "free" | "mock" = "live") =>
+  modelsForMode(mode).filter((m) => m.languages.includes(code));
 
 export const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));

@@ -29,7 +29,13 @@ export async function parseGenerateRequest(form: FormData): Promise<GenerateInpu
 
   const languageCode = String(form.get("language") ?? "en");
   if (!model.languages.includes(languageCode))
-    throw new ProviderError(`${model.label} does not support the selected language. Try Eleven v3.`, 400, "unsupported_language");
+    throw new ProviderError(
+      model.provider === "cloudflare"
+        ? "Free voices speak English and Spanish only. Malayalam needs an ElevenLabs key."
+        : `${model.label} does not support the selected language. Try Eleven v3.`,
+      400,
+      "unsupported_language",
+    );
 
   const settings = {
     stability: clamp(num(form.get("stability"), DEFAULT_SETTINGS.stability), SETTING_RANGES.stability.min, SETTING_RANGES.stability.max),

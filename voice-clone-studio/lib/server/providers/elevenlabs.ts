@@ -77,7 +77,7 @@ export class ElevenLabsProvider implements VoiceProvider {
 
   private async textToSpeech(voiceId: string, input: GenerateInput): Promise<AudioResult> {
     const model = findModel(input.modelId);
-    if (!model) throw new ProviderError("Unsupported model.", 400, "invalid_model");
+    if (!model || model.provider !== "elevenlabs") throw new ProviderError("Please choose an ElevenLabs model.", 400, "invalid_model");
 
     const body: Record<string, unknown> = {
       text: input.text,

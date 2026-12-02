@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DEFAULT_SETTINGS, LIMITS, MODELS, findLanguage, findModel, modelsForLanguage } from "@/lib/catalog";
+import { DEFAULT_SETTINGS, LIMITS, findLanguage, findModel, modelsForLanguage, modelsForMode } from "@/lib/catalog";
 import type { HistoryItem, ReferenceVoice, VoiceMode, VoiceSettings } from "@/lib/types";
 import { useGenerate } from "@/hooks/useGenerate";
 import ConsentNotice from "./ConsentNotice";
@@ -18,7 +18,7 @@ export default function Studio({ mode }: { mode: VoiceMode }) {
   const [consent, setConsent] = useState(false);
   const [text, setText] = useState("");
   const [language, setLanguage] = useState("en");
-  const [modelId, setModelId] = useState(MODELS[0].id);
+  const [modelId, setModelId] = useState(modelsForMode(mode)[0].id);
   const [settings, setSettings] = useState<VoiceSettings>(DEFAULT_SETTINGS);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -27,7 +27,7 @@ export default function Studio({ mode }: { mode: VoiceMode }) {
   // Switching language auto-selects a compatible model (e.g. Malayalam → Eleven v3).
   const changeLanguage = (code: string) => {
     setLanguage(code);
-    if (!findModel(modelId)?.languages.includes(code)) setModelId(modelsForLanguage(code)[0]?.id ?? MODELS[0].id);
+    if (!findModel(modelId)?.languages.includes(code)) setModelId(modelsForLanguage(code, mode)[0]?.id ?? modelsForMode(mode)[0].id);
   };
 
   // A new uploaded/recorded voice needs fresh consent.
@@ -40,6 +40,12 @@ export default function Studio({ mode }: { mode: VoiceMode }) {
   const charCount = [...text.trim()].length;
   const disabledReason = !reference
     ? "Choose a reference voice first."
+    : mode === "free" && reference.kind !== "sample"
+      ? "Free mode can't clone your own voice. Pick a sample voice, or add an ElevenLabs key."
+    : !findModel(modelId)?.languages.includes(language)
+      ? mode === "free"
+        ? "Free voices speak English and Spanish only. Malayalam needs an ElevenLabs key."
+        : "The selected model doesn't support this language."
     : reference.kind !== "sample" && !consent
       ? "Confirm you have permission to clone this voice."
       : charCount === 0
@@ -118,6 +124,13 @@ export default function Studio({ mode }: { mode: VoiceMode }) {
       <Header mode={mode} />
       <ConsentNotice />
 
+      {mode === "free" && (
+        <p className="rounded-xl border border-sky-500/20 bg-sky-500/[0.06] px-4 py-2.5 text-xs text-sky-200/90">
+          Free mode: the sample voices speak for real (English &amp; Spanish) using Cloudflare Workers AI. Cloning your own
+          voice and Malayalam need an ElevenLabs key (<code className="font-mono">VOICE_API_KEY</code>).
+        </p>
+      )}
+
       {mode === "mock" && (
         <p className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-4 py-2.5 text-xs text-amber-200/90">
           Running without <code className="font-mono">VOICE_API_KEY</code>: generations return synthetic test audio (not real
@@ -127,8 +140,9 @@ export default function Studio({ mode }: { mode: VoiceMode }) {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="space-y-5">
-          <ReferenceVoicePanel reference={reference} onChange={changeReference} consent={consent} onConsentChange={setConsent} />
+          <ReferenceVoicePanel mode={mode} reference={reference} onChange={changeReference} consent={consent} onConsentChange={setConsent} />
           <PromptPanel
+            mode={mode}
             text={text}
             onTextChange={setText}
             language={language}
