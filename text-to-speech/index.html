@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speak — Text to Speech</title>
+<style>
+  :root { --bg:#fff; --fg:#000; --mute:#666; --line:#000; }
+  body.dark { --bg:#000; --fg:#fff; --mute:#999; --line:#fff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    background:var(--bg); color:var(--fg);
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    min-height:100vh; display:flex; flex-direction:column;
+    transition:background .3s, color .3s;
+  }
+  header {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:24px 40px; border-bottom:2px solid var(--line);
+  }
+  .logo { font-size:26px; font-weight:900; letter-spacing:-1px; }
+  .logo span { display:inline-block; width:12px; height:12px; background:var(--fg); border-radius:50%; margin-left:4px; }
+  .toggle {
+    background:none; border:2px solid var(--line); color:var(--fg);
+    padding:8px 16px; font-weight:700; cursor:pointer; text-transform:uppercase; font-size:12px; letter-spacing:1px;
+  }
+  .toggle:hover { background:var(--fg); color:var(--bg); }
+  main { flex:1; width:100%; max-width:860px; margin:0 auto; padding:48px 24px; }
+  h1 { font-size:clamp(40px, 8vw, 80px); font-weight:900; line-height:.95; letter-spacing:-3px; margin-bottom:12px; }
+  .sub { color:var(--mute); font-size:18px; margin-bottom:36px; }
+  textarea {
+    width:100%; min-height:220px; padding:20px; font-size:18px; line-height:1.5;
+    background:var(--bg); color:var(--fg); border:2px solid var(--line);
+    resize:vertical; font-family:inherit; outline:none;
+  }
+  textarea:focus { box-shadow:6px 6px 0 var(--fg); }
+  .meta { display:flex; justify-content:space-between; color:var(--mute); font-size:13px; margin:8px 0 28px; }
+  .controls { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:16px; margin-bottom:28px; }
+  label { display:block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+  select {
+    width:100%; padding:12px; border:2px solid var(--line); background:var(--bg); color:var(--fg);
+    font-size:14px; font-family:inherit; cursor:pointer;
+  }
+  input[type=range] { width:100%; accent-color:var(--fg); margin-top:10px; }
+  .val { font-weight:400; color:var(--mute); }
+  .buttons { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn {
+    flex:1; min-width:120px; padding:18px; font-size:16px; font-weight:800; text-transform:uppercase; letter-spacing:1px;
+    border:2px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; transition:transform .1s, box-shadow .1s;
+  }
+  .btn:hover:not(:disabled) { transform:translate(-3px,-3px); box-shadow:3px 3px 0 var(--fg); }
+  .btn:disabled { opacity:.35; cursor:not-allowed; }
+  .btn.primary { background:var(--fg); color:var(--bg); flex:2; }
+  .status { margin-top:24px; height:24px; display:flex; align-items:center; gap:10px; font-size:14px; color:var(--mute); }
+  .bars { display:none; gap:3px; align-items:flex-end; height:18px; }
+  .bars.on { display:flex; }
+  .bars i { width:4px; background:var(--fg); animation:b .8s infinite ease-in-out; }
+  .bars i:nth-child(2){animation-delay:.1s}.bars i:nth-child(3){animation-delay:.2s}.bars i:nth-child(4){animation-delay:.3s}.bars i:nth-child(5){animation-delay:.4s}
+  @keyframes b { 0%,100%{height:4px} 50%{height:18px} }
+  .preview { margin-top:28px; padding:20px; border-left:4px solid var(--line); font-size:18px; line-height:1.6; display:none; }
+  .preview.on { display:block; }
+  .preview mark { background:var(--fg); color:var(--bg); padding:0 2px; }
+  .warn { border:2px dashed var(--line); padding:16px; margin-bottom:24px; display:none; }
+  footer { border-top:2px solid var(--line); padding:20px 40px; font-size:12px; color:var(--mute); text-align:center; }
+  @media (max-width:640px) {
+    header { padding:18px 20px; }
+    .controls { grid-template-columns:1fr 1fr; }
+    .controls .voice { grid-column:1 / -1; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">SPEAK<span></span></div>
+  <button class="toggle" id="theme">Dark mode</button>
+</header>
+
+<main>
+  <h1>Text to<br>Speech.</h1>
+  <p class="sub">Type or paste anything. Hear it instantly. Free, private, runs in your browser.</p>
+
+  <div class="warn" id="warn">Your browser doesn't support speech synthesis. Try Chrome, Edge or Safari.</div>
+
+  <textarea id="text" placeholder="Start typing here...">Welcome to Speak. Type any text in this box, choose a voice, and press play to hear it read aloud.</textarea>
+  <div class="meta"><span id="count">0 characters · 0 words</span><span>Ctrl + Enter to play</span></div>
+
+  <div class="controls">
+    <div class="voice"><label>Voice</label><select id="voice"></select></div>
+    <div><label>Speed <span class="val" id="rateV">1.0</span></label><input type="range" id="rate" min="0.5" max="2" step="0.1" value="1"></div>
+    <div><label>Pitch <span class="val" id="pitchV">1.0</span></label><input type="range" id="pitch" min="0" max="2" step="0.1" value="1"></div>
+    <div><label>Volume <span class="val" id="volV">100</span></label><input type="range" id="vol" min="0" max="1" step="0.05" value="1"></div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn primary" id="play">▶ Play</button>
+    <button class="btn" id="pause" disabled>❚❚ Pause</button>
+    <button class="btn" id="stop" disabled>■ Stop</button>
+    <button class="btn" id="clear">Clear</button>
+  </div>
+
+  <div class="status"><div class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i></div><span id="status">Ready</span></div>
+  <div class="preview" id="preview"></div>
+</main>
+
+<footer>SPEAK — Black &amp; white text to speech</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const synth = window.speechSynthesis;
+const text = $('text'), voiceSel = $('voice');
+let voices = [], speaking = false, paused = false;
+
+if (!synth) { $('warn').style.display = 'block'; $('play').disabled = true; }
+
+function loadVoices() {
+  voices = synth.getVoices().sort((a, b) => a.lang.localeCompare(b.lang));
+  const prev = voiceSel.value;
+  voiceSel.innerHTML = voices.map((v, i) =>
+    `<option value="${i}">${v.name} (${v.lang})${v.default ? ' — default' : ''}</option>`).join('')
+    || '<option value="">System default voice</option>';
+  const saved = localStorage.getItem('tts-voice');
+  const idx = voices.findIndex(v => v.name === (saved || prev));
+  const def = voices.findIndex(v => v.default);
+  if (voices.length) voiceSel.value = idx >= 0 ? idx : (def >= 0 ? def : 0);
+}
+if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+
+function updateCount() {
+  const t = text.value.trim();
+  $('count').textContent = `${text.value.length} characters · ${t ? t.split(/\s+/).length : 0} words`;
+}
+text.addEventListener('input', updateCount); updateCount();
+
+[['rate','rateV',v=>(+v).toFixed(1)],['pitch','pitchV',v=>(+v).toFixed(1)],['vol','volV',v=>Math.round(v*100)]]
+  .forEach(([s, l, f]) => $(s).addEventListener('input', e => $(l).textContent = f(e.target.value)));
+
+voiceSel.addEventListener('change', () => {
+  const v = voices[voiceSel.value]; if (v) localStorage.setItem('tts-voice', v.name);
+});
+
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function setState(state) {
+  speaking = state !== 'idle'; paused = state === 'paused';
+  $('pause').disabled = !speaking; $('stop').disabled = !speaking;
+  $('pause').textContent = paused ? '▶ Resume' : '❚❚ Pause';
+  $('play').textContent = speaking ? '↻ Restart' : '▶ Play';
+  $('bars').classList.toggle('on', state === 'speaking');
+  $('status').textContent = { idle:'Ready', speaking:'Speaking…', paused:'Paused' }[state];
+  if (state === 'idle') $('preview').classList.remove('on');
+}
+
+function play() {
+  const content = text.value.trim();
+  if (!content) { $('status').textContent = 'Please enter some text first.'; text.focus(); return; }
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(content);
+  const v = voices[voiceSel.value];
+  if (v) { u.voice = v; u.lang = v.lang; }
+  u.rate = +$('rate').value; u.pitch = +$('pitch').value; u.volume = +$('vol').value;
+  const pv = $('preview'); pv.innerHTML = esc(content); pv.classList.add('on');
+  u.onstart = () => setState('speaking');
+  u.onend = () => setState('idle');
+  u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') $('status').textContent = 'Error: ' + e.error; setState('idle'); };
+  u.onboundary = e => {
+    if (e.name && e.name !== 'word') return;
+    const start = e.charIndex;
+    const len = e.charLength || (content.slice(start).match(/^\S+/) || [''])[0].length;
+    pv.innerHTML = esc(content.slice(0, start)) + '<mark>' + esc(content.slice(start, start + len)) + '</mark>' + esc(content.slice(start + len));
+  };
+  synth.speak(u);
+}
+
+$('play').onclick = play;
+$('pause').onclick = () => {
+  if (paused) { synth.resume(); setState('speaking'); } else { synth.pause(); setState('paused'); }
+};
+$('stop').onclick = () => { synth.cancel(); setState('idle'); };
+$('clear').onclick = () => { synth.cancel(); text.value = ''; updateCount(); setState('idle'); text.focus(); };
+text.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') play(); });
+
+const theme = $('theme');
+function applyTheme(dark) {
+  document.body.classList.toggle('dark', dark);
+  theme.textContent = dark ? 'Light mode' : 'Dark mode';
+  localStorage.setItem('tts-dark', dark ? '1' : '0');
+}
+theme.onclick = () => applyTheme(!document.body.classList.contains('dark'));
+applyTheme(localStorage.getItem('tts-dark') === '1');
+</script>
+</body>
+</html>
