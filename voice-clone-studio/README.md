@@ -35,6 +35,7 @@ Production: `npm run build && npm start`. Requires **Node.js 18.17+**.
 | `ELEVENLABS_DELETE_CLONED_VOICES` | `true` | Deletes the temporary clone after each generation, so it doesn't use a voice slot. |
 | `ELEVENLABS_BASE_URL` | `https://api.elevenlabs.io` | Overrides the API host, e.g. for a data-residency region. |
 | `ELEVENLABS_OUTPUT_FORMAT` | `mp3_44100_128` | Output format requested from ElevenLabs. |
+| `SITE_PASSWORD` | *(empty)* | If set, the whole site asks for this password (any username). Recommended for a public deployment with a real key. |
 
 The key is only read on the server. It never reaches the browser. The header badge shows **Live** or **Mock**, and `GET /api/health` returns the current mode.
 
@@ -119,6 +120,7 @@ The app runs on Cloudflare Workers through the [OpenNext adapter](https://openne
 ```bash
 npx wrangler login                      # once
 npx wrangler secret put VOICE_API_KEY   # optional; without it the site runs in mock mode
+npx wrangler secret put SITE_PASSWORD   # optional; password-protects the site
 npm run deploy                          # build + deploy (wrangler.jsonc)
 ```
 
