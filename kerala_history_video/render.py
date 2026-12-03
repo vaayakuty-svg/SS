@@ -15,6 +15,8 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
+import engine3d
+import scenes as S3
 from script import (CHAPTER_SEC, CHAPTERS, FPS, H, INTRO, INTRO_SEC, OUTRO,
                     OUTRO_SEC, W)
 
@@ -156,6 +158,30 @@ def center_mask():
     centre = np.clip(1 - r / 0.55, 0, 1) * 120
     vig = np.clip((r - 0.85) / 0.6, 0, 1) * 190
     return Image.fromarray(np.maximum(centre, vig).astype(np.uint8), "L")
+
+
+@lru_cache(None)
+def spotlight(color):
+    w, h = 1120, 920
+    yy, xx = np.mgrid[0:h, 0:w]
+    r = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2)
+    a = (np.clip(1 - r, 0, 1) ** 2 * 70).astype(np.uint8)
+    img = Image.new("RGBA", (w, h), color + (0,))
+    img.putalpha(Image.fromarray(a, "L"))
+    return img
+
+
+@lru_cache(4096)
+def label_img(text, size, color):
+    fnt = font(F_ML_BOLD, size)
+    tw = int(fnt.getlength(text))
+    asc, desc = fnt.getmetrics()
+    w, h = tw + 36, asc + desc + 14
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), radius=12, fill=(8, 10, 16, 170))
+    d.text((18, 6), text, font=fnt, fill=tuple(color) + (255,))
+    return img
 
 
 # ------------------------------------------------------------------ 3D fx
@@ -416,13 +442,13 @@ class Segment:
             self.num = text_img(f"{ch_i + 1:02d}", F_LATIN_BLACK, 120, acc)[0]
             self.label = text_img("അധ്യായം", F_ML_BOLD, 30, (235, 235, 235))[0]
             self.tag = pill(ch["tag"], acc2)
-            self.heading = text_img(ch["heading"], F_ML_HEAD, 74, (255, 255, 255), max_w=1180)[0]
+            self.heading = text_img(ch["heading"], F_ML_HEAD, 74, (255, 255, 255), max_w=980)[0]
             self.ghost = text_img(ch["ghost"], F_LATIN_BLACK, 300, scale(acc, 0.16), shadow=False)[0]
             self.footer = text_img(f"കേരളത്തിന്റെ ചരിത്രം   |   {ch_i + 1:02d} / {len(CHAPTERS)}",
                                    F_ML_BOLD, 24, (170, 170, 170), shadow=False)[0]
             # auto-fit article lines
-            for fs in (44, 42, 40, 38, 36):
-                imgs = [text_img(l, F_ML_BODY, fs, (240, 240, 240), max_w=1060)[0] for l in ch["lines"]]
+            for fs in (40, 38, 36, 34, 32):
+                imgs = [text_img(l, F_ML_BODY, fs, (240, 240, 240), max_w=860)[0] for l in ch["lines"]]
                 top = 200 + self.heading.height + 40
                 total = sum(im.height - 48 for im in imgs) + 26 * (len(imgs) - 1)
                 if top + total < H - 120:
@@ -465,12 +491,16 @@ class Segment:
 
         fx = Image.new("RGB", (W, H))
         self.fx.draw(ImageDraw.Draw(fx), t, st)
+        if self.kind == "chapter":
+            fx = fx.point(lambda v: v * 45 // 100)
         fr = ImageChops.add(fr, fx)
         g = GLOW.get(self.style, 0.7)
         glow = fx.resize((W // 4, H // 4), Image.BILINEAR).filter(ImageFilter.GaussianBlur(5))
         glow = glow.point(lambda v: int(min(255, v * 1.6 * g))).resize((W, H), Image.BILINEAR)
         fr = ImageChops.screen(fr, glow)
         fr.paste((0, 0, 0), (0, 0, W, H), self.mask)
+        if self.kind == "chapter":
+            self.illustration(fr, st, t)
         d = ImageDraw.Draw(fr)
 
         if self.kind == "chapter":
@@ -496,6 +526,40 @@ class Segment:
         if k < 1:
             fr = Image.eval(fr, lambda v, k=max(k, 0): int(v * k))
         return fr
+
+    def illustration(self, fr, st, t):
+        """3D explainer scene for the article line currently on screen."""
+        lt_list = self.line_t
+        i = -1
+        for k, v in enumerate(lt_list):
+            if st >= v - 0.2:
+                i = k
+        if i < 0:
+            return
+        start = lt_list[i] - 0.2
+        end = lt_list[i + 1] - 0.2 if i + 1 < len(lt_list) else self.dur
+        lt = st - start
+        fn = S3.SCENES.get((self.ch_i, i))
+        if fn is None:
+            return
+        res = fn(lt, t)
+        objs, opts = (res if isinstance(res, tuple) else (res, {}))
+        objs = [o for o in objs if o is not None]
+        s_in = S3.G(lt, 0, 0.6)
+        s_out = 1 - S3.E(st, end - 0.45, 0.45) if i + 1 < len(lt_list) else 1.0
+        ws = max(0.001, s_in * s_out)
+        yaw = opts.get("yaw", 0.28 * math.sin(t * 0.13)) + opts.get("spin", 0.05) * lt + opts.get("yaw_add", 0.0)
+        cam = engine3d.Camera(yaw=yaw, pitch=opts.get("pitch", 0.42), dist=opts.get("dist", 7.5) * 0.92,
+                              target=opts.get("target", (0, 0.9, 0)), f=1000, cx=1430, cy=600)
+        # soft spotlight behind the scene
+        paste(fr, spotlight(self.pal[2]), 1430 - 560, 600 - 460, 0.9 * min(1.0, ws))
+        if opts.get("stage", True):
+            objs = S3.stage(self.pal[2]) + objs
+        labels = engine3d.render(ImageDraw.Draw(fr), objs, cam, ws)
+        la = clamp(s_out) * clamp((lt - 0.3) / 0.4)
+        for x, y, lab in labels:
+            im = label_img(lab.text, lab.size, lab.color)
+            paste(fr, im, x - im.width / 2, y - im.height / 2, lab.alpha * la)
 
     def chapter_overlay(self, fr, d, st, t):
         acc, acc2 = self.pal[2], self.pal[3]

@@ -4,7 +4,9 @@ Article-style motion graphics video in Malayalam, 1920x1080, 25 fps, 10:00, with
 Everything is generated in code: the visuals, the text animation and the soundtrack.
 
 - `script.py`: the article (intro, 14 chapters, outro), styles and colour palettes
-- `render.py`: frame renderer. 3D: particle globe, wireframe terrain, rotating solids, warp tunnel. 2D: rings, sliding bars, halftone dots
+- `render.py`: frame renderer (article text, abstract backgrounds, and the 3D explainer panel)
+- `engine3d.py`: small flat-shaded 3D engine (meshes, lines, points, labels; painter's algorithm with PIL)
+- `scenes.py`: 56 3D explainer scenes, one for each article line (ships, forts, flags, globe routes, maps, temples, people and more)
 - `music.py`: original synthesized soundtrack (tanpura drone, pads, pentatonic plucks, soft percussion)
 
 ## Build
