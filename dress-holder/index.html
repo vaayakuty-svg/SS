@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wodraq wall hanger</title>
+<meta name="description" content="A wooden wall hanger that folds flat when you’re done with it. Order on WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wodraq wall hanger">
+<meta property="og:description" content="A wooden wall hanger that folds flat when you’re done with it. Order on WhatsApp.">
+<meta property="og:url" content="https://dress-holder.vercel.app/">
+<meta property="og:image" content="https://dress-holder.vercel.app/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0604">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a8431b'/%3E%3Cpath d='M10 6v20M16 6v20M10 23h17' stroke='%23fff6ee' stroke-width='4'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+// Decide on the intro before anything is painted, so the page opens black instead of flashing the light wall
+if(!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('intro');
+</script>
+<style>html.intro,html.intro body{background:#0b0604}</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600&family=Figtree:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light;--bg:#dac7ab;--ink:#23140d;--pale:#f6eee6;--wood:#a8431b}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:400 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,p,figure{margin:0}
+h2{font:500 clamp(32px,4.4vw,52px)/1.05 Gabarito,Figtree,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+p{max-width:36ch;text-wrap:pretty}
+a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:6px}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+main,footer{position:relative}
+#sky,#sky i{position:fixed;inset:0;pointer-events:none}
+#sky i{opacity:0}
+#sky i:first-child{background:radial-gradient(70% 55% at 88% 4%,#a8683066,transparent 70%),radial-gradient(60% 40% at 40% 60%,#6b3a1a55,transparent 70%)}
+#sky i:last-child{background:linear-gradient(118deg,#5a351800 0 30%,#5a351826 42% 47%,#fff3d600 56%,#fff3d64d 64% 74%,#5a35181f 84%,#5a351800),radial-gradient(80% 70% at 78% 30%,#fff0cf59,transparent)}
+.logo{display:block;fill:currentColor;stroke:currentColor;overflow:visible}
+
+nav{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:14px max(5vw,20px);color:var(--nav,var(--ink));transition:color .4s;pointer-events:none}
+nav a{pointer-events:auto;display:flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+nav .logo{width:104px}
+nav span{display:flex;gap:20px;align-items:center}
+nav .order{padding:0 20px;border-radius:22px;background:#a8431b;color:#fff6ee}
+nav .order:hover{background:#8c3514}
+
+section{position:relative;height:210vh}
+.pin{position:sticky;top:0;height:100vh;height:100svh;padding:0 max(5vw,20px) max(7vh,40px);display:flex;flex-direction:column;justify-content:flex-end}
+.copy{position:relative;z-index:2;display:grid;gap:12px;width:min(100%,430px)}
+.night{color:var(--pale)}
+.time{font:500 clamp(48px,7vw,92px)/1 Gabarito,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+
+#top{height:190vh}
+#top h1{transition:color .7s;position:absolute;z-index:0;top:15vh;left:max(5vw,20px);right:max(5vw,20px)}
+#top h1 .logo{width:100%;max-height:62vh}
+#top .copy{transition:color .7s}
+#top .copy p{font-size:20px;line-height:1.35}
+#top .copy small{font-size:15px;font-weight:600}
+#fold{height:240vh}#hang{height:300vh}#apart{height:430vh}
+#apart .pin{justify-content:flex-end}
+.steps{position:relative;z-index:2;display:grid;width:min(100%,430px)}
+.steps>div{grid-area:1/1;align-self:end;display:grid;gap:12px}
+.n{display:flex;gap:10px;margin-top:4px}
+.n i{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;transition:background .25s}
+.n i.on{background:currentColor}
+
+fieldset{border:0;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px;position:relative;z-index:3}
+legend{padding:0;margin-bottom:10px;font-weight:600}
+fieldset label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 8px;border-radius:22px;border:1.5px solid currentColor;cursor:pointer;font-weight:600;position:relative}
+fieldset input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+fieldset i{width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor}
+fieldset label:has(:checked){box-shadow:inset 0 0 0 2px currentColor}
+fieldset label:has(:focus-visible){outline:3px solid currentColor;outline-offset:3px}
+#walls{transition:color .4s}
+
+.facts{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:20px 24px;margin:0}
+.facts div{display:grid;align-content:start;max-width:15em}
+.facts dt{order:2;font-size:16px;line-height:1.35}
+.facts dd{margin:0;font:500 clamp(52px,8vw,104px)/1 Gabarito,sans-serif;letter-spacing:-.03em}
+
+#real{height:auto;z-index:3;background:var(--wood);color:#fff6ee;padding:clamp(56px,9vw,120px) 0}
+#real header{display:flex;justify-content:space-between;align-items:end;gap:24px;padding:0 max(5vw,20px) 28px;flex-wrap:wrap}
+#real header h2{max-width:14ch}
+.btns{display:flex;gap:10px}
+.btns button{width:48px;height:48px;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}
+.btns button:hover{background:#fff6ee;color:var(--wood)}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(5vw,20px) 8px;scroll-padding-inline:max(5vw,20px);scrollbar-width:none}
+.rail figure{flex:none;scroll-snap-align:start}
+.rail img{display:block;height:clamp(340px,60vh,600px);width:auto;max-width:84vw;object-fit:cover;border-radius:4px}
+.rail figcaption{padding-top:12px;font-size:16px;max-width:34ch}
+footer{z-index:3;background:#17100c;color:var(--pale);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+footer img{width:100%;height:100%;max-height:100vh;object-fit:cover;display:block}
+footer div{padding:clamp(40px,6vw,96px) max(5vw,20px);display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+footer .logo{width:100%}
+footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:5px}
+footer section{height:auto;display:grid;gap:14px;justify-items:start}
+footer .buy{gap:12px;min-height:60px;padding:0 30px 0 24px;border-radius:30px;background:#f6cf93;color:#23140d;font-size:19px;text-decoration:none;margin-top:6px}
+footer .buy:hover{background:#ffe0b0}
+
+#skip{position:fixed;z-index:6;right:max(5vw,20px);bottom:28px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--pale);font:600 16px Figtree,sans-serif;cursor:pointer;display:none}
+#mark{position:fixed;z-index:6;inset:0;display:none;place-items:center;color:var(--pale);pointer-events:none;transition:opacity .7s}
+#mark .logo{width:min(52vw,300px);color:#f6cf93;filter:drop-shadow(0 0 5px #e9a24c99) drop-shadow(0 0 26px #d9822a88)}
+#mark::before{content:"";position:absolute;width:min(120vw,760px);aspect-ratio:1.5;background:radial-gradient(closest-side,#a35a1f66,#6b34104d 40%,transparent)}
+#mark .logo{position:relative;animation:lit 1s ease-out both}
+@keyframes lit{from{opacity:0;transform:scale(.96)}}
+.intro #skip{display:block}.intro #mark{display:grid}
+.intro nav,.intro main,.intro footer,.intro #sky{visibility:hidden}
+.intro nav,.intro #top .pin{opacity:0}
+.intro #gl{opacity:0}.intro.on #gl{opacity:1}.intro.on #sky{visibility:visible}
+nav,#top .pin{transition:opacity 1s,color .4s}
+
+.flat #gl{display:none}
+.flat main>section:not(#real){height:auto}
+.flat .pin{position:relative;height:auto;padding-block:56px}
+.flat .night{background:#17100c}
+.flat .steps{gap:32px}.flat .steps>div{grid-area:auto}
+.flat #top .pin{min-height:100svh;background:url(folded.jpg) center/cover}
+.flat #walls fieldset{display:none}
+
+@media(min-width:761px) and (max-width:1050px){.copy,.steps{width:36vw}}
+@media(max-width:760px){
+ .pin{padding-bottom:max(6vh,36px)}
+ #top h1{top:13vh}
+ .copy{gap:8px}
+ .facts{grid-template-columns:1fr 1fr;justify-content:stretch;row-gap:12px}
+ .facts dt{font-size:15px}
+ footer{grid-template-columns:minmax(0,1fr)}
+ footer img{max-height:70vh}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="w" viewBox="62 22 1006 256">
+<g stroke="none"><path d="M65 88H122C124 128 152 164 194 170 172 150 160 122 160 88H217C218 124 240 150 275 156V88H330V226H200C116 226 66 168 65 88Z"/><path d="M610 25h41v198h-41zM668 88h42v135h-42zM990 88h41v187h-41zM990 238h75v37h-75z"/><path d="M706 142C712 124 732 124 757 128V85C732 81 714 92 706 110Z"/></g>
+<g fill="none" stroke-width="39"><circle cx="413" cy="155" r="55"/><circle cx="577" cy="155" r="55"/><circle cx="957" cy="155" r="55"/><path d="M766 126C776 92 854 88 854 138V223M854 164C800 156 766 166 766 185 766 214 846 210 854 176"/></g></symbol></svg>
+
+<div id="sky" aria-hidden="true"><i></i><i></i></div>
+<div id="mark"><svg class="logo" viewBox="0 0 1006 256" aria-hidden="true"><use href="#w"/></svg></div>
+<button id="skip" type="button">Skip intro</button>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav aria-label="Main"><a href="#top" aria-label="Wodraq, back to top"><svg class="logo" viewBox="0 0 1006 256" aria-hidden="true"><use href="#w"/></svg></a><span><a href="#real">Photos</a><a class="order" href="https://wa.me/917034883405?text=Hi%2C%20I%27d%20like%20to%20order%20the%20Wodraq%20wall%20hanger." target="_blank" rel="noopener" aria-label="Order on WhatsApp">Order</a></span></nav>
+
+<main>
+<section id="top"><div class="pin"><h1 aria-label="Wodraq"><svg class="logo" viewBox="0 0 1006 256" aria-hidden="true"><use href="#w"/></svg></h1>
+<div class="copy"><p>A wooden wall hanger that folds flat when you’re done with it.</p><small>Scroll slowly</small></div></div></section>
+
+<section id="fold"><div class="pin"><div class="copy"><h2>The arm swings down</h2><p>It sits between two rails, turns at the bottom, and comes to rest level with the floor.</p></div></div></section>
+
+<section id="hang"><div class="pin"><div class="copy"><h2>Five notches, five hangers</h2><p>Every hook drops into its own groove, so shirts keep their distance and stop sliding into each other.</p><span class="n" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div></div></section>
+
+<section id="morning"><div class="pin"><div class="copy"><span class="time">07:30</span><h2>Morning</h2><p>Arm down, hangers on, ready for whatever needs a place to hang.</p></div></div></section>
+
+<section id="evening"><div class="pin"><div class="copy"><span class="time">18:45</span><h2>Evening</h2><p>Hangers off, arm up. What’s left on the wall is three strips of wood.</p></div></div></section>
+
+<section id="apart"><div class="pin"><div class="steps">
+<div><h2>Four pieces of wood</h2><p>One backplate, two rails and one arm. Only the arm moves.</p></div>
+<div><h2>Backplate</h2><p>Lies flat on the wall and carries the rails. It stops short at the bottom to leave the arm room to turn.</p></div>
+<div><h2>Two screws</h2><p>They go in through the channel between the rails. Fold the arm up and it covers them.</p></div>
+<div><h2>Arm</h2><p>The notches are cut into its back. Folded, they face the wall and you never see them.</p></div>
+</div></div></section>
+
+<section id="grain" class="night"><div class="pin"><div class="copy"><h2>Still looks like a tree</h2><p>Pores, streaks and the odd small knot stay visible under the finish. No two come out the same.</p><p><b>Move across the sawdust to stir it</b></p></div></div></section>
+
+<section id="walls"><div class="pin"><div class="copy"><h2>Try it on your wall</h2><fieldset><legend>Wall colour</legend></fieldset></div></div></section>
+
+<section id="facts"><div class="pin"><dl class="facts">
+<div><dt>notches for hangers</dt><dd>5</dd></div><div><dt>pieces of wood</dt><dd>4</dd></div><div><dt>screws into the wall</dt><dd>2</dd></div><div><dt>moving part</dt><dd>1</dd></div></dl></div></section>
+
+<section id="real"><header><h2>The real one, by a front door</h2><div class="btns"><button type="button" id="prev" aria-label="Previous photo"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4 6 10l6 6"/></svg></button><button type="button" id="next" aria-label="Next photo"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m8 4 6 6-6 6"/></svg></button></div></header>
+<div class="rail" id="rail" tabindex="0" role="group" aria-label="Product photos">
+<figure><img src="open.jpg" width="900" height="1008" alt="Wodraq hanger on a tiled wall with the arm folded down" loading="lazy"><figcaption>Arm down, nothing on it yet.</figcaption></figure>
+<figure><img src="notch.jpg" width="1100" height="823" alt="Close view of steel hangers resting in the notches" loading="lazy"><figcaption>Steel hangers sitting in their notches.</figcaption></figure>
+<figure><img src="front.jpg" width="800" height="1357" alt="The hanger seen from the front, with the channel between its rails" loading="lazy"><figcaption>From the front, with both screws visible in the channel.</figcaption></figure>
+<figure><img src="folded.jpg" width="900" height="1200" alt="Wodraq hanger folded flat on a plain wall" loading="lazy"><figcaption>Folded away.</figcaption></figure>
+</div></section>
+</main>
+<footer><img src="shirts.jpg" width="1400" height="1866" alt="Four shirts hanging from the Wodraq wall hanger" loading="lazy"><div><svg class="logo" viewBox="0 0 1006 256" role="img" aria-label="Wodraq"><use href="#w"/></svg><section><h2>Down when you need it, flat when you don’t</h2><p>Message us for size, price and delivery.</p>
+<a class="buy" href="https://wa.me/917034883405?text=Hi%2C%20I%27d%20like%20to%20order%20the%20Wodraq%20wall%20hanger." target="_blank" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 20.5 5 16.3A8.5 8.5 0 1 1 8.2 19.300Z"/><path d="M8.5 11h7M8.500 14h4.500"/></svg>Order on WhatsApp</a>
+<p>WhatsApp: +91 70348 83405</p><a href="#top">Back to the start</a></section></div></footer>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+
+// ---------- nav over the solid sections ----------
+const onScroll=()=>{const r=$('#real').getBoundingClientRect().top<40,f=$('footer').getBoundingClientRect().top<60;$('nav').style.color=r?'#fff6ee':'';$('nav .order').style.cssText=r?'background:#fff6ee;color:#8c3514':'';$('nav').style.visibility=f?'hidden':''};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+// ---------- photo rail ----------
+const rail=$('#rail'),step=d=>rail.scrollBy({left:d*rail.clientWidth*.6,behavior:calm?'auto':'smooth'});
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+rail.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();step(d)}};
+
+// ---------- wall colours ----------
+const walls=[['Plaster','#dac7ab'],['Clay','#c99a80'],['Olive','#7d8062'],['Ink','#262c35']];
+let wall=walls[0][1];
+$('fieldset').insertAdjacentHTML('beforeend',walls.map(([n,c],i)=>`<label><input type="radio" name="wall" id="wall-${n}" value="${c}" ${i?'':'checked'}><i style="background:${c}"></i>${n}</label>`).join(''));
+const isDark=c=>{const n=parseInt(c.slice(1),16);return (n>>16)*.3+(n>>8&255)*.59+(n&255)*.11<105};
+$('fieldset').onchange=e=>{wall=e.target.value;$('#walls').classList.toggle('night',isDark(wall))};
+
+// Reloaded part-way down the page: go straight to the content
+if(scrollY>=40)root.classList.remove('intro');
+let skipped=false;$('#skip').onclick=()=>{skipped=true};
+start().catch(e=>{console.warn(e);root.classList.remove('intro');root.classList.add('flat')});
+
+async function start(){
+const T=await import('three');
+const {RoundedBoxGeometry}=await import('three/addons/geometries/RoundedBoxGeometry.js');
+const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
+const {MeshSurfaceSampler}=await import('three/addons/math/MeshSurfaceSampler.js');
+const small=Math.min(innerWidth,innerHeight)<600;
+const R=new T.WebGLRenderer({canvas:$('#gl'),alpha:true,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,small?1.75:2));
+R.toneMapping=T.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.VSMShadowMap;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(28,1,1,200);
+const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+
+// ---------- wood: four strips cut from photos of the real hanger ----------
+const load=u=>new T.TextureLoader().loadAsync(u);
+const map=await load('wood.jpg');map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+const bump=map.clone();bump.colorSpace=T.NoColorSpace;
+const wood=new T.MeshPhysicalMaterial({map,bumpMap:bump,bumpScale:.9,color:'#c4aca2',roughness:.5,clearcoat:.22,clearcoatRoughness:.4,envMapIntensity:1});
+const steel=new T.MeshStandardMaterial({color:'#a7abaf',metalness:1,roughness:.16,envMapIntensity:1.25});
+// A diagonal line of light can sweep across the wood (used once, in the intro)
+const seam={value:-20};
+wood.onBeforeCompile=sh=>{sh.uniforms.seam=seam;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 wp;').replace('#include <begin_vertex>','#include <begin_vertex>\nwp=(modelMatrix*vec4(position,1.)).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 wp;uniform float seam;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  float sd=wp.y-wp.x*.9+sin(wp.x*5.+wp.y*3.)*.12-seam;totalEmissiveRadiance+=vec3(1.,.55,.2)*(exp(-sd*sd*90.)*2.6+exp(-sd*sd*2.5)*.35);`)};
+// Grain always runs along y. Each side of a part takes one strip of the photo texture.
+function grain(g,len,w,d,strips){
+  g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');g.computeVertexNormals();
+  const p=g.attributes.position,uv=new Float32Array(p.count*2),a=new T.Vector3,b=new T.Vector3,c=new T.Vector3;
+  for(let i=0;i<p.count;i+=3){
+    a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);
+    const n=b.clone().sub(a).cross(c.clone().sub(a)),ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);
+    [a,b,c].forEach((v,k)=>{let u,t,s;
+      if(ay>ax&&ay>az){s=strips[1];u=v.x/w+.5;t=.5+v.z/len*.35}
+      else if(ax>az){s=strips[n.x>0?2:1];u=v.z/d+.5;t=v.y/len+.5}
+      else{s=strips[n.z>0?0:3];u=v.x/w+.5;t=v.y/len+.5}
+      uv[(i+k)*2]=(s+.04+clamp(u)*.92)/4;uv[(i+k)*2+1]=clamp(t,.01,.99)});
+  }
+  g.setAttribute('uv',new T.BufferAttribute(uv,2));return g}
+const mesh=(g,m)=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o};
+const box=(w,h,d,st)=>{const g=new RoundedBoxGeometry(w,h,d,4,.07),n=g.attributes.normal.clone(),ix=g.index;
+  const q=grain(g,h,w,d,st);if(!ix)q.setAttribute('normal',n);return mesh(q,wood)};
+
+// ---------- the product. Units: overall height is 10, wall is at z=0 ----------
+const hanger=new T.Group();scene.add(hanger);
+const plate=box(2.75,8.5,.45,[2,1,1,0]);plate.position.set(0,.35,.225);
+const railL=box(.95,10,1.25,[0,1,3,2]),railR=box(.95,10,1.25,[2,1,3,0]);
+railL.position.set(-.93,0,1.08);railR.position.set(.93,0,1.08);
+const ARM=9.9,PIV=.6,NOTCH=[2.2,3.75,5.3,6.85,8.4];
+const arm=new T.Group();{
+  // Side outline drawn as (depth, length); notches are cut into the wall-facing edge.
+  const s=new T.Shape(),D=.6-.05,r=.13,lo=-PIV+.05,hi=ARM-PIV-.05;
+  s.moveTo(D,lo);s.lineTo(D,hi);s.lineTo(-D,hi);
+  [...NOTCH].reverse().forEach(n=>{const y=n-PIV;s.lineTo(-D,y+r);s.absarc(-D+.05,y,r,Math.PI/2,-Math.PI/2,true);s.lineTo(-D,y-r)});
+  s.lineTo(-D,lo);s.closePath();
+  const g=new T.ExtrudeGeometry(s,{depth:.74,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:3,curveSegments:10});
+  g.translate(0,0,-.37);g.rotateY(-Math.PI/2); // shape x -> z
+  g.translate(0,-(ARM/2-PIV),0);
+  const m=mesh(grain(g,ARM,.86,1.2,[3,1,3,0]),wood);m.position.y=ARM/2-PIV;arm.add(m);
+}
+const armHome=new T.Vector3(0,-5+PIV,1.1);
+const screws=[2.9,-1.7].map(y=>{const g=new T.Group(),h=mesh(new T.CylinderGeometry(.2,.1,.12,28),steel),b=mesh(new T.CylinderGeometry(.085,.05,2.2,14),steel);
+  h.rotation.x=b.rotation.x=Math.PI/2;b.position.z=-1.1;
+  const slot=mesh(new T.BoxGeometry(.22,.045,.02),new T.MeshBasicMaterial({color:'#3a3a3a'}));slot.position.z=.055;const s2=slot.clone();s2.rotation.z=Math.PI/2;
+  const th=[];for(let i=0;i<12;i++){const t=mesh(new T.TorusGeometry(.085-i*.0025,.018,6,18),steel);t.position.z=-.45-i*.14;th.push(t)}
+  const shaft=new T.Group();shaft.add(b,...th);g.add(h,slot,s2,shaft);g.position.set(0,y,.47);g.userData={y,shaft};return g});
+hanger.add(plate,railL,railR,arm,...screws);
+
+// Logo printed on the left rail
+let decal;
+{const c=document.createElement('canvas');c.width=1024;c.height=262;const x=c.getContext('2d');
+ const im=new Image;im.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="262" viewBox="62 20 1006 258"><g fill="#fff" stroke="#fff">${$('#w').innerHTML}</g></svg>`);
+ await im.decode();x.drawImage(im,0,0);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
+ const l=new T.Mesh(new T.PlaneGeometry(1.75,.448),new T.MeshStandardMaterial({map:t,transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2}));
+ l.rotation.z=Math.PI/2;l.position.set(.02,-3.55,.632);decal=l.material;railL.add(l)}
+
+// ---------- wire hangers ----------
+const V=(x,y,z=0)=>new T.Vector3(x,y,z);
+const hook=new T.CatmullRomCurve3([V(-.72,-1.02),V(-.62,-.45),V(-.46,-.02),V(-.16,.1),V(.18,.09),V(.5,-.08),V(.66,-.6),V(.62,-1.2),V(.3,-1.62),V(.04,-1.95),V(0,-2.5)]);
+const bow=new T.CatmullRomCurve3([V(0,-2.5),V(.35,-2.62),V(1,-2.68),V(1.5,-2.95),V(2.9,-3.95),V(3.9,-4.62),V(4.28,-5.05),V(4.16,-5.45),V(3.7,-5.55),V(1.5,-5.55),V(-1.5,-5.55),V(-3.7,-5.55),V(-4.16,-5.45),V(-4.28,-5.05),V(-3.9,-4.62),V(-2.9,-3.95),V(-1.5,-2.95),V(-1,-2.68),V(-.35,-2.62),V(0,-2.5)],false,'centripetal');
+const g1=new T.TubeGeometry(hook,70,.055,10),g2=new T.TubeGeometry(bow,170,.055,10),cap=new T.SphereGeometry(.056,10,8);
+const wires=NOTCH.map(n=>{const g=new T.Group(),c=mesh(cap,steel);c.position.copy(hook.points[0]);g.add(mesh(g1,steel),mesh(g2,steel),c);
+  g.userData.z=armHome.z+n-PIV;hanger.add(g);return g});
+
+// ---------- wall and light ----------
+const wallM=new T.ShadowMaterial({color:'#3a2418',opacity:.4});
+const wallP=new T.Mesh(new T.PlaneGeometry(120,120),wallM);wallP.receiveShadow=true;scene.add(wallP);
+const sun=new T.DirectionalLight('#fff',3);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19,near:1,far:90});
+sun.shadow.mapSize.set(small?1024:2048,small?1024:2048);sun.shadow.radius=small?8:16;sun.shadow.blurSamples=small?10:18;sun.shadow.bias=-.0008;sun.shadow.normalBias=.03;
+const fill=new T.DirectionalLight('#dfe8ff',.6);scene.add(sun,sun.target,fill);
+// A branch near the window: never drawn, only its shadow reaches the wall
+const branch=new T.Group();{
+  const m=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:T.DoubleSide}),s=new T.Shape();
+  s.moveTo(0,0);s.bezierCurveTo(.9,.5,.9,1.7,0,2.7);s.bezierCurveTo(-.9,1.7,-.9,.5,0,0);const g=new T.ShapeGeometry(s);
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let b=0;b<3;b++)for(let i=0;i<9;i++){const l=new T.Mesh(g,m);l.castShadow=true;l.position.set(12-i*.95+b*1.4,10.5-b*4.2-i*.45+rnd(),0);l.rotation.z=(i%2?2.5:.7)+rnd()*.8;l.scale.setScalar(.75+rnd()*.5);branch.add(l)}
+  scene.add(branch)}
+
+// ---------- sawdust: a golden stream winds down around the hanger; later it drifts round the arm ----------
+const N=small?30000:52000,pos=new Float32Array(N*3),rand=new Float32Array(N*4);{
+  hanger.updateMatrixWorld(true);arm.position.copy(armHome);arm.updateMatrixWorld(true);
+  const src=[[railL,.3],[railR,.6],[arm.children[0],.88],[plate,1]].map(([m,t])=>[new MeshSurfaceSampler(m).build(),m,t]),v=new T.Vector3;
+  for(let i=0;i<N;i++){const f=Math.random(),[q,m]=src.find(q=>f<q[2]);q.sample(v);v.applyMatrix4(m.matrixWorld);v.toArray(pos,i*3);for(let k=0;k<4;k++)rand[i*4+k]=Math.random()}}
+const uni={head:{value:0},tail:{value:0},drift:{value:0},a:{value:0},t:{value:0},px:{value:1},ptr:{value:new T.Vector3(99,99,0)},push:{value:0},seam};
+const streamGLSL=`float h(float n){return fract(sin(n*12.9898)*43758.5453);}
+ // u runs 0 (top) to 1 (bottom); k picks one of many fine strands
+ vec3 stream(float u,float k,vec4 r,float t){
+  float a=u*10.2+.9,h1=h(k),h2=h(k+31.),h3=h(k+77.);
+  float w=.35+1.5*pow(abs(sin(u*6.5+h1*2.2+t*.25)),2.);
+  float R=3.1+sin(u*9.+1.)*.5+(h1-.5)*w*1.5;
+  vec3 p=vec3(sin(a+(h2-.5)*w*.55)*R,mix(12.5,-13.5,u)+(h3-.5)*w*1.7,1.2+cos(a+(h2-.5)*w*.55)*R);
+  p+=vec3(sin(p.y*.9+t*.9+h1*5.),cos(p.y*.7+t*.7+h2*5.),sin(p.y*.8+t*.8+h3*5.))*.22*w;
+  return p;}`;
+const pts=(vs,fs,g,u)=>{const o=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:u,vertexShader:vs,fragmentShader:fs}));o.frustumCulled=false;scene.add(o);return o};
+const dg=new T.BufferGeometry;dg.setAttribute('position',new T.BufferAttribute(pos,3));dg.setAttribute('r',new T.BufferAttribute(rand,4));
+const dust=pts(`attribute vec4 r;uniform float head,tail,drift,t,px,push,seam;uniform vec3 ptr;varying float b;${streamGLSL}
+ void main(){
+  float k=floor(r.x*90.),u=fract(r.y+t*(.035+.03*h(k+5.)));
+  vec3 p=stream(u,k,r,t);float stray=step(.86,r.w);
+  p+=(r.xyz-.5)*mix(.16,1.,pow(r.z,6.))*vec3(1.,1.,1.);
+  p=mix(p,vec3((r.x-.5)*15.,(r.y-.5)*26.,(r.z-.35)*13.)+vec3(sin(t*.5+r.z*20.),cos(t*.4+r.x*20.),0.)*.6,stray);
+  float on=smoothstep(u-.02,u+.12,head*1.15)*(1.-smoothstep(u-.1,u+.05,tail*1.15));
+  on=mix(on,smoothstep(0.,.5,head)*(1.-tail)*.7,stray);
+  b=on*(.5+.9*r.z)*mix(.45+.75*pow(h(k+9.),2.),1.,stray);
+  // sparks thrown off where the line of light crosses the wood
+  float sd=position.y-position.x*.9-seam,sp=step(r.w,.3)*exp(-sd*sd*1.6);
+  if(r.w<.3&&seam>-9.){p=position+vec3((r.x-.5)*2.6,(r.y-.35)*2.2,r.z*1.6)*(.15+abs(sd));b=sp*1.3;}
+  float an=r.x*6.283+t*(.10+.16*r.y),rad=2.2+pow(r.z,1.6)*8.;
+  vec3 d=vec3(cos(an)*rad,sin(an)*rad*.8-4.2,r.w*13.-1.);
+  d+=vec3(sin(d.y*.8+t*.5),cos(d.x*.7+t*.4),sin(d.x*.5+d.y*.4+t*.3))*1.1;
+  p=mix(p,d,drift);b=mix(b,(.45+.55*r.z)*step(r.y,.45),drift);
+  vec4 m=viewMatrix*vec4(p,1.);
+  vec2 q=m.xy-ptr.xy;float f=exp(-dot(q,q)*.28)*push*drift;m.xy+=normalize(q+.001)*f*2.4+vec2(-q.y,q.x)*f*.8;
+  gl_Position=projectionMatrix*m;gl_PointSize=min(px*(.75+r.y*.9+stray*1.6*r.z)*34./-m.z,px*3.4);}`,
+ `uniform float a;varying float b;void main(){float d=length(gl_PointCoord-.5);if(d>.5||b<.01)discard;gl_FragColor=vec4(mix(vec3(1.,.55,.2),vec3(1.,.83,.55),min(b,1.)),a*b*smoothstep(.5,.15,d));}`,dg,uni);
+// Soft haze that travels with the stream
+const HN=small?700:1100,hr=new Float32Array(HN*4).map(()=>Math.random()),hg=new T.BufferGeometry;
+hg.setAttribute('position',new T.BufferAttribute(new Float32Array(HN*3),3));hg.setAttribute('r',new T.BufferAttribute(hr,4));
+const haze=pts(`attribute vec4 r;uniform float head,tail,t,px;varying float b;${streamGLSL}
+ void main(){float k=floor(r.x*90.),u=fract(r.y+t*.045);vec3 p=stream(u,k,r,t);
+  b=smoothstep(u-.02,u+.2,head*1.2)*(1.-smoothstep(u-.15,u+.05,tail*1.15))*(.4+.6*r.z);
+  vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=px*(28.+r.w*60.)*34./-m.z;}`,
+ `uniform float a;varying float b;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.||b<.01)discard;float g=(1.-d)*(1.-d);gl_FragColor=vec4(.95,.5,.2,a*b*g*.085);}`,hg,uni);
+// Fine threads of light running through the stream
+const LN=small?46:64,LS=200,lk=[];for(let k=0;k<LN;k++)for(let i=0;i<LS;i++)lk.push(i/LS,k*1.7,0,(i+1)/LS,k*1.7,0);
+const lg=new T.BufferGeometry;lg.setAttribute('position',new T.Float32BufferAttribute(lk,3));
+const threads=new T.LineSegments(lg,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:uni,
+ vertexShader:`uniform float head,tail,t;varying float b;${streamGLSL}
+ void main(){float u=position.x,k=position.y;vec3 p=stream(u,k,vec4(0.),t);
+  b=smoothstep(u-.02,u+.14,head*1.15)*(1.-smoothstep(u-.12,u+.05,tail*1.15))*pow(.5+.5*sin(u*(9.+h(k)*14.)-t*2.4+k*3.),2.)*(.25+.75*h(k+3.));
+  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+ fragmentShader:`uniform float a;varying float b;void main(){gl_FragColor=vec4(1.,.68,.34,a*b*.6);}`}));threads.frustumCulled=false;scene.add(threads);
+// Glowing outline of the folded hanger
+const ep=[];for(const [x,y,z,w,h,d] of [[0,.35,.225,2.75,8.5,.45],[-.93,0,1.08,.95,10,1.25],[.93,0,1.08,.95,10,1.25],[0,-.05,1.1,.86,9.9,1.2]]){
+  const line=(a,b)=>{const n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])/.026);for(let i=0;i<=n;i++)ep.push(...a.map((v,j)=>mix(v,b[j],i/n)))};
+  const X=[x-w/2,x+w/2],Y=[y-h/2,y+h/2],Z=[z-d/2,z+d/2];
+  for(const i of[0,1])for(const j of[0,1]){line([X[i],Y[0],Z[j]],[X[i],Y[1],Z[j]]);line([X[0],Y[i],Z[j]],[X[1],Y[i],Z[j]]);line([X[i],Y[j],Z[0]],[X[i],Y[j],Z[1]])}}
+const eg=new T.BufferGeometry;eg.setAttribute('position',new T.Float32BufferAttribute(ep,3));
+const eu={a:{value:0},draw:{value:0},t:uni.t,px:uni.px},edges=pts(`uniform float draw,t,px;varying float b;void main(){vec3 p=position;float q=(p.y+5.)/10.;
+  b=smoothstep(q-.02,q+.1,draw*1.12)*(.62+.38*sin(p.y*2.3+p.x*3.-t*4.));b+=2.*exp(-pow((q-draw*1.12+.03)*16.,2.))*step(draw,.98);
+  vec4 m=viewMatrix*vec4(p,1.);m.xyz*=.985;gl_Position=projectionMatrix*m;gl_PointSize=px*17.*34./-m.z;}`,
+ `uniform float a;varying float b;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float c=exp(-d*d*90.),g=(1.-d)*(1.-d);gl_FragColor=vec4(mix(vec3(1.,.5,.16),vec3(1.,.88,.62),c),a*b*(c*.42+g*.024));}`,eg,eu);
+
+// ---------- the story: one pose per scroll position ----------
+// az/el camera angle, h/w space to fit, y/z look-at, sh wall shadow, lx/ly sun position
+const P={az:-34,el:5,h:15,w:7,y:0,z:1,open:0,hang:0,ex:0,sh:.3,night:0,dust:0,lx:-17,ly:15,sun:'#fff3e4',bg:'#dac7ab',side:1,up:.1};
+const L=-360,keys=[
+ ['top',0,{side:0,up:.02,h:16.5,lx:25,ly:13,sh:.42,sun:'#ffe2b8'}],
+ ['top',.45,{side:0,up:.02,h:16.5,az:-30,lx:25,ly:13,sh:.42,sun:'#ffe2b8'}],
+ ['fold',.1,{az:-52,z:2.5,w:10,h:15.5}],
+ ['fold',.75,{az:-40,open:1,z:4,y:-.6,w:10,h:15.5}],
+ ['hang',.12,{az:-34,el:10,open:1,z:4,y:-2.4,w:13,h:18.5,bg:'#d8cbb6'}],
+ ['hang',.85,{az:-40,el:10,open:1,hang:5,z:4,y:-2.4,w:13,h:18.5,bg:'#d8cbb6'}],
+ ['morning',.3,{az:-28,open:1,hang:5,z:4,y:-2.2,w:13.5,h:18.5,bg:'#d3dbe0',sun:'#f3f6ff',lx:-22,ly:9,sh:.28}],
+ ['morning',.75,{az:-24,open:1,hang:5,z:4,y:-2.2,w:13.5,h:18.5,bg:'#d3dbe0',sun:'#fff6ea',lx:-17,ly:14,sh:.28}],
+ ['evening',.4,{az:-30,open:0,bg:'#dcb596',sun:'#ffd2a0',lx:22,ly:7,sh:.38}],
+ ['evening',.75,{az:-34,open:0,bg:'#d9ae8d',sun:'#ffc48a',lx:25,ly:4,sh:.38}],
+ ['apart',.1,{az:L-28,el:12,bg:'#cdbfa9',sh:.1,w:8}],
+ ['apart',.3,{az:L-52,el:16,ex:1,z:4.2,w:13,h:16.5,bg:'#cdbfa9',sh:0}],
+ ['apart',.55,{az:L-64,el:12,ex:1,z:4.2,w:13,h:16.5,bg:'#cdbfa9',sh:0}],
+ ['apart',.9,{az:L-118,el:14,ex:1,z:5,w:13,h:16.5,bg:'#bcae98',sh:0}],
+ ['grain',.3,{az:L-46,el:24,open:1,z:5.4,y:-3.6,w:5.5,h:7.5,night:1,dust:1,bg:'#150d09',sh:0,lx:-20,ly:3,sun:'#ffd9b0',up:.14}],
+ ['grain',.75,{az:L-28,el:30,open:1,z:6.4,y:-3.8,w:5.5,h:7.5,night:1,dust:1,bg:'#150d09',sh:0,lx:-18,ly:2,sun:'#ffd9b0',up:.14}],
+ ['walls',.2,{az:L-38,open:1,hang:5,z:4,y:-2.4,w:13,h:19,bg:'wall',up:.13}],
+ ['walls',.8,{az:L-30,open:1,hang:5,z:4,y:-2.4,w:13,h:19,bg:'wall',up:.13}],
+ ['facts',.3,{az:L-34,side:0,bg:'#dac7ab',h:20,up:.13}],
+ ['facts',1,{az:L-40,open:1,side:0,bg:'#dac7ab',h:20,z:3,w:10,up:.13}]
+].map(([id,f,o])=>({id,f,s:{...P,...o}}));
+let stops=[],vh=innerHeight,W=innerWidth;
+const secs=$$('main>section:not(#real)').map(el=>({el,copy:el.querySelector('.copy,.facts')}));
+function measure(){W=innerWidth;vh=innerHeight;R.setSize(W,vh,false);cam.aspect=W/vh;uni.px.value=R.getPixelRatio()*vh/900*1.1;
+  secs.forEach(s=>{s.top=s.el.offsetTop;s.run=s.el.offsetHeight-vh});
+  stops=keys.map(k=>{const s=secs.find(q=>q.el.id===k.id);return s.top+k.f*s.run})}
+measure();addEventListener('resize',()=>{if(innerWidth!==W||Math.abs(innerHeight-vh)>120)measure()});document.fonts?.ready.then(measure);
+
+const ca=new T.Color,cb=new T.Color,black=new T.Color('#0b0604'),brown=new T.Color('#45200f'),cur={},col=c=>c==='wall'?wall:c;
+function pose(y){let i=0;while(i<stops.length-2&&y>stops[i+1])i++;
+  const t=ease(clamp((y-stops[i])/(stops[i+1]-stops[i]))),a=keys[i].s,b=keys[i+1].s;
+  for(const k in P)if(typeof P[k]==='number')cur[k]=mix(a[k],b[k],t);
+  cur.bg=ca.set(col(a.bg)).lerp(cb.set(col(b.bg)),t).clone();cur.sun=ca.set(a.sun).lerp(cb.set(b.sun),t).clone();return cur}
+
+let sy=scrollY,last=performance.now(),introT=root.classList.contains('intro')?0:9,time=0,mx=0,my=0,smx=0,smy=0,push=0,hash=null;
+const wallNow=new T.Color(wall);
+addEventListener('pointermove',e=>{mx=e.clientX/W*2-1;my=1-e.clientY/vh*2;push=1},{passive:true});
+const endIntro=()=>{if(introT<4.6)introT=4.6};
+const ramp=(a,d)=>ease(clamp((introT-a)/d)),[glow,sunlit]=$$('#sky i');
+$('#skip').onclick=endIntro;addEventListener('wheel',endIntro,{passive:true,once:true});addEventListener('touchmove',endIntro,{passive:true,once:true});
+const dots=$$('.n i'),steps=$$('.steps>div'),nav=$('nav');
+
+function frame(now){requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(document.hidden||$('#real').getBoundingClientRect().top<0)return;
+  time+=calm?0:dt;const k=calm?1:1-Math.exp(-dt*7);sy=mix(sy,scrollY,k);smx=mix(smx,mx,k*.6);smy=mix(smy,my,k*.6);push*=Math.exp(-dt*.8);
+  if(wall)wallNow.lerp(cb.set(wall),k);
+  const s=pose(sy);
+
+  // intro: 0-1.3 wordmark, stream from .9, outline from 2.3, wood from 3.5, line of light from 4.7, daylight from 5.8
+  introT+=dt;const inn=introT<7.1,solid=inn?ramp(3.4,.8):1,warm=inn?ramp(4.5,.8):1,day=inn?ramp(5.8,1.2):1;
+  $('#mark').style.opacity=introT>1.3?0:1;
+  if(introT>4.7&&root.classList.contains('intro'))root.classList.remove('intro');
+  const wantHash=inn&&solid<1;if(wantHash!==hash){hash=wantHash;for(const m of[wood,steel]){m.alphaHash=hash;m.needsUpdate=true}}
+  wood.opacity=steel.opacity=wantHash?solid:1;hanger.visible=solid>.01;decal.opacity=solid;
+  seam.value=inn&&introT>4.7&&introT<6.3?mix(-7,7,(introT-4.7)/1.6):-20;
+  if(inn)s.bg.lerp(cb.copy(black).lerp(brown,warm),1-day);
+  glow.style.opacity=inn?ramp(.6,1.5)*(1-day):0;
+  root.style.setProperty('--bg','#'+s.bg.getHexString());
+
+  // product
+  arm.rotation.x=s.open*Math.PI/2;
+  arm.position.copy(armHome);arm.position.z+=s.ex*6.4;
+  railL.position.set(-.93-s.ex*1.1,0,1.08+s.ex*2);railR.position.set(.93+s.ex*1.1,0,1.08+s.ex*2);
+  screws.forEach(q=>{q.position.z=.47+s.ex*4.2;q.userData.shaft.visible=s.ex>.03;q.userData.shaft.scale.z=clamp(s.ex*2.2,.01)});
+  wires.forEach((g,i)=>{const p=clamp(s.hang-i),e=1-(1-p)**3;g.visible=p>.002&&s.open>.97;
+    g.position.set(0,-5+1.2-.02+(1-e)*7,g.userData.z);g.rotation.z=Math.sin(p*9)*(1-p)*.16;
+    g.rotation.x=0});
+
+  // camera: fit the needed space, leave room for the copy
+  const wide=W/vh>1,az=(s.az+(calm?0:smx*4+Math.sin(time*.4)*1.2))*Math.PI/180,el=(s.el+(calm?0:smy*-2))*Math.PI/180,tan=Math.tan(14*Math.PI/180)*2;
+  const room=wide?mix(1,.62,s.side):.94,d=Math.max(s.h/tan*(wide?1:1.12),s.w/(tan*cam.aspect*room));
+  cam.position.set(Math.sin(az)*Math.cos(el)*d,s.y+Math.sin(el)*d,s.z+Math.cos(az)*Math.cos(el)*d);cam.lookAt(0,s.y,s.z);
+  cam.setViewOffset(W,vh,wide?-W*.17*s.side:0,wide?vh*(s.side?0:(s.up-.02)*.9):vh*s.up,W,vh);cam.updateMatrixWorld();
+
+  // light
+  const n=s.night;sun.color.copy(s.sun);sun.intensity=mix(3,3.4,n)*mix(mix(.3,.62,warm),1,day);sun.position.set(s.lx,s.ly,mix(24,7,n)).normalize().multiplyScalar(44);
+  sun.target.position.set(0,-1,1);sun.position.add(sun.target.position);
+  fill.position.copy(cam.position);fill.intensity=mix(.7,.06,n);scene.environmentIntensity=mix(.62,.07,n)*mix(mix(.3,.55,warm),1,day);
+  wallM.opacity=s.sh*clamp(Math.cos(az)*4-1)*warm;sunlit.style.opacity=clamp(wallM.opacity/.3)*day;wallP.visible=wallM.opacity>.004;
+  branch.visible=wallP.visible;branch.position.copy(sun.position).sub(sun.target.position).multiplyScalar(.5).add(sun.target.position);branch.lookAt(sun.position);branch.rotateZ(calm?0:Math.sin(time*.5)*.025);
+
+  // dust
+  const u=uni;u.t.value=time;u.head.value=inn?clamp((introT-.9)/1.9):0;u.tail.value=inn?clamp((introT-4)/1.2):0;u.drift.value=inn?0:s.dust;u.a.value=inn?1:s.dust**3*.85;
+  eu.draw.value=clamp((introT-2.3)/1.2);eu.a.value=inn?1-ramp(4.6,.7):0;edges.visible=eu.a.value>.004&&introT>2.2;haze.visible=threads.visible=inn&&introT<5.3;
+  dust.visible=u.a.value>.004;
+  if(dust.visible){const z=d*.9,hh=z*tan/2;u.ptr.value.set(mx*hh*cam.aspect+(wide?-.34*s.side*hh*cam.aspect:0),my*hh-(wide?0:s.up*2*hh),-z);u.push.value=push}
+
+  // copy
+  if(!calm)secs.forEach(q=>{const f=(sy-q.top)/vh,end=q.run/vh,o=q.el.id==='top'?1-clamp((f-end*.45)/.3):clamp((f+.35)/.3)*(1-clamp((f-end-.05)/.3));
+    if(q.copy&&q.o!==o)q.copy.style.opacity=q.o=o});
+  const ap=secs.find(q=>q.el.id==='apart'),af=clamp((sy-ap.top)/ap.run),at=[0,.24,.45,.68,1.2],inA=clamp(((sy-ap.top)/vh+.35)/.3)*(1-clamp(((sy-ap.top-ap.run)/vh-.05)/.3));
+  steps.forEach((q,i)=>{const on=af>=at[i]&&af<at[i+1];q.style.opacity=on?inA*clamp(Math.min(i?(af-at[i])/.03:1,i<3?(at[i+1]-af)/.03:1)):0;q.style.visibility=on?'visible':'hidden'});
+  dots.forEach((q,i)=>q.classList.toggle('on',s.hang>=i+.6));
+  $('#top').classList.toggle('night',isDark('#'+s.bg.getHexString()));
+  nav.style.setProperty('--nav',isDark('#'+s.bg.getHexString())?'#f6eee6':'#23140d');
+  R.render(scene,cam);if(!root.classList.contains('on'))root.classList.add('on')}
+// Build every shader now, while the wordmark is showing, so nothing stutters or pops in later
+const lit=[threads,haze,edges,dust,hanger];lit.forEach(o=>o.visible=true);
+for(const h of[true,false]){for(const m of[wood,steel]){m.alphaHash=h;m.needsUpdate=true}await R.compileAsync(scene,cam)}
+if(skipped)endIntro();
+last=performance.now();requestAnimationFrame(frame);
+window.__ready=true}
+</script>
+</body>
+</html>
