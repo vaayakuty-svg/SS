@@ -1,4 +1,4 @@
-// Packs site/ into one Cloudflare Worker (dist/worker.mjs). wrangler runs this on every deploy.
+// Packs site/ into one Cloudflare Worker (dist/worker.mjs). deploy.sh runs this on every deploy.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { extname, dirname, join } from 'node:path';

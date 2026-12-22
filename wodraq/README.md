@@ -10,8 +10,6 @@
 
 ## Cloudflare
 
-Main address: https://wodraq.pages.dev. After changing `site/`, run `./deploy.sh`.
-
-The older address, https://wodraq.looku.workers.dev, is a separate copy: `npx wrangler deploy`.
+Live at https://wodraq.pages.dev. After changing `site/`, run `./deploy.sh`.
 
 Preview locally: `npx serve wodraq` and open `/site/`.
