@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Wodraq reel</title>
+<!-- 1080x1920 reel. render.js calls frame(t) for each frame; open in a browser at 540x960 to preview. -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<style>
+@font-face{font-family:Outfit;src:url(../site/fonts/outfit.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;width:540px;height:960px;overflow:hidden;position:relative;background:#0f0a07;color:#24140a;font:400 24px/1.35 Outfit}
+canvas{position:absolute;inset:0;width:540px;height:960px}
+.logo{position:absolute;top:104px;left:0;right:0;display:flex;justify-content:center}.logo svg{height:126px;overflow:visible}
+.c{position:absolute;left:40px;right:40px;bottom:158px}.c h2{margin:0 0 8px;font-size:42px;line-height:1.04;font-weight:500;letter-spacing:-.02em}.c p{margin:0}
+#f{position:absolute;top:112px;left:0;right:0;text-align:center;font-size:118px;line-height:1;font-weight:500;letter-spacing:-.045em}
+#sc{position:absolute;inset:0;background:linear-gradient(#cbb08e00 58%,#cbb08ef2 72%)}
+</style></head><body><canvas id="c"></canvas><div id="sc"></div><div class="logo" id="L"></div><div id="f"></div><div id="caps"></div>
+<script type="module">
+window.REEL = 1;
+const { createStage, track, FINISHES, ease, clamp } = await import('../site/scene.js');
+const { LETTERS, letterSVG } = await import('../site/logo.js');
+await document.fonts.load('500 50px Outfit');
+const $ = i => document.getElementById(i), PI2 = Math.PI * 2;
+const stage = createStage($('c'), { ratio: +(new URLSearchParams(location.search).get('r') || 2), shadow: 2048 }); stage.resize(540, 960);
+$('L').innerHTML = LETTERS.map(letterSVG).join('');
+const CAPS = [
+  [6.1, 8.0, 'A home for your iron', 'The hot plate, the handle and the cord.'],
+  [9.5, 11.8, 'Curved for your hand', 'A gap at the front for handle and cord.'],
+  [12.7, 13.7, 'The iron', 'Stands on its heel.'], [13.9, 14.8, 'Arched back', 'The tallest piece.'],
+  [15.0, 15.9, 'Curved front', 'Cut to clear the handle.'], [16.1, 16.9, 'Sides and base', 'Plain and square.'], [17.1, 18.0, 'Cord spool', 'Holds the loops in place.'],
+  [18.9, 20.9, 'Let the heat go first', 'Unplug, stand it up, wait until it’s cool.'],
+  [22.6, 24.5, 'Then wind the cord', 'Round the spool, plug by the side.'],
+  [29.5, 99, 'A place of its own', 'Wooden iron holder by Wodraq'],
+];
+$('caps').innerHTML = CAPS.map(c => `<div class="c"><h2>${c[2]}</h2><p>${c[3]}</p></div>`).join('');
+const day = { bg1: '#e3d3bb', bg2: '#bfa585' };
+const shot = track([
+  [0, { yaw: -2.2, zoom: .84, oy: .015 }], [2.6, {}], [6, { yaw: -.72 }], [7.7, { yaw: -.55 }],
+  [9.6, { yaw: -PI2 + .5, el: .34, zoom: .84, oy: .06, ring: 1 }], [11.6, { yaw: -PI2 - .75, el: .28 }],
+  [12.6, { ring: 0, floor: 0, ex: 1, ty: 11.8, zoom: 1.12, el: .2, oy: .06, yaw: -PI2 - .6 }], [13.5, { yaw: -PI2 - .4 }],
+  [14.1, { ty: 7.2 }], [14.7, { yaw: -PI2 - .55 }], [15.2, { ty: 3.4 }], [15.8, { yaw: -PI2 - .35 }],
+  [16.3, { ty: .1, el: .3 }], [16.8, { yaw: -PI2 - .6 }], [17.3, { ty: -2.6, el: .16, zoom: 1.4 }], [17.8, { yaw: -PI2 - .8, bg1: '#c9b397', bg2: '#a08464' }],
+  [18.35, { ex: 0, ty: 2.3, zoom: .86, oy: .06, out: 1, coil: 0, lead: 0, sun: .25, env: .05, ember: 0, steam: 0, rays: .3, bg1: '#1d120b', bg2: '#0a0604', el: .1, yaw: -PI2 - .5 }],
+  [18.9, { ember: 1, steam: 1 }], [19.8, { spin: .1 }], [20.8, { ember: 0, steam: .3, spin: -.3, env: .16, sun: .9 }],
+  [22, { out: 0, steam: 0, floor: .3, env: .42, sun: 2.7, rays: .6, ty: 2.05, yaw: -PI2 - .85, ...day }],
+  [22.2, { lead: 0, coil: 0 }], [23, { lead: 1 }], [24.2, { coil: 1, zoom: .94, yaw: -PI2 - .95 }],
+  [24.5, { burst: 0 }], [25.6, { burst: 1, yaw: -PI2 - .62, zoom: .88, oy: -.01 }], [28.9, {}], [29.8, { zoom: .84, oy: .015 }], [32, {}],
+]);
+const FIN = [[25.1, 'amber'], [26.1, 'walnut'], [27.1, 'ash'], [28.1, 'ebony'], [29.2, 'amber']];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
+window.DUR = 32;
+window.frame = t => {
+  const k = shot(t), intro = ease(.8, 2.6, t) + ease(2.3, 4.5, t) + ease(4.7, 6.2, t);
+  // finishes are a pure function of t, so frames can be rendered in any order
+  let i = 0; while (i < FIN.length - 1 && t >= FIN[i + 1][0]) i++;
+  const at = FIN[i][0], q = i ? ease(at, at + .38, t) : 1, A = FINISHES[FIN[Math.max(0, i - 1)][1]], B = FINISHES[FIN[i][1]];
+  FINISHES.mix = { light: mix(A.light, B.light, q), dark: mix(A.dark, B.dark, q) }; stage.setFinish('mix', true);
+  if (t > 25) { k.bg1 = mix(A.bg[0], B.bg[0], q); k.bg2 = mix(A.bg[1], B.bg[1], q); k.yaw += PI2 * (i ? i - 1 + ease(at - .1, at + .85, t) : 0) + Math.sin((t - 25) * 1.2) * .06; }
+  stage.render(k, t, intro);
+  const dark = t > 18.15 && t < 21.3; document.body.style.color = dark || (t > 25 && q > .5 ? B : A).ink === '#fff3e2' && t > 25 ? '#fff3e2' : '#24140a';
+  $('sc').style.opacity = ease(12, 12.6, t) * (1 - ease(17.5, 18, t));
+  [...$('caps').children].forEach((e, j) => { const [a, b] = CAPS[j], o = ease(a, a + .3, t) * (1 - ease(b - .25, b, t)); e.style.opacity = o; e.style.transform = `translateY(${(1 - ease(a, a + .45, t)) * 22}px)`; });
+  [...$('L').children].forEach((l, j) => {
+    const up = [.2, .9, .3, 1.1, .1, .7][j], out = ease(7.8 + j * .05, 8.9 + j * .06, t), inn = 1 - ease(29.2 + j * .05, 30 + j * .06, t), m = t > 20 ? inn : out;
+    l.style.transform = `translate(${[-.2, .1, -.05, .12, -.1, .25][j] * m * 130}px,${-(1.8 + up) * m * 130}px) rotate(${[-20, 14, -8, 22, -16, 12][j] * m}deg)`;
+    l.style.opacity = t > 20 ? 1 - m : ease(5.3, 6, t) * (1 - ease(.55, 1, m));
+  });
+  const nm = Object.keys(FINISHES).find(n => FINISHES[n] === B); $('f').textContent = B.name; $('f').style.opacity = i === FIN.length - 1 ? 0 : ease(at + .12, at + .32, t) * (1 - ease(at + .88, at + 1, t));
+};
+if (navigator.webdriver) window.ok = 1; else { const s = performance.now(); (function l(n) { frame(Math.max(0, (n - s) / 1000) % DUR); requestAnimationFrame(l); })(s); }
+</script></body></html>

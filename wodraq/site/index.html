@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wodraq iron holder</title>
+<meta name="claude:search" content="Product website for the Wodraq wooden iron holder. Particles form the holder, then scrolling turns it, moves the light through the day, takes it apart, cools the iron, winds the cord and changes the wood finish. A scroll-driven 3D product page in warm wood and sunlit plaster.">
+<link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body class="intro">
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="scrim" aria-hidden="true"></div>
+<div id="veil" aria-hidden="true"></div>
+<header>
+  <a class="logo" href="#top" aria-label="Wodraq, back to the start"></a>
+  <nav><a href="#parts">Parts</a><a href="#care">Care</a><a href="#finishes">Finishes</a></nav>
+</header>
+<button id="skip" type="button">Skip intro</button>
+
+<main>
+  <section id="top" data-h="170"><div class="pin">
+    <h1 class="logo big" aria-label="Wodraq"></h1>
+    <div class="cap low" data-in="0" data-out=".42"><p class="lead">A wooden home for your iron, its hot plate and its cord.</p><p class="cue">Scroll slowly</p></div>
+  </div></section>
+
+  <section data-h="190"><div class="pin">
+    <div class="cap" data-in=".45" data-out=".85"><h2>A box, an arch and a spool</h2><p>The box holds the iron upright. The arch stands behind it. The spool on the side takes the cord.</p></div>
+  </div></section>
+
+  <section id="day" data-h="380"><div class="pin">
+    <p id="clock" aria-hidden="true">07:10</p>
+    <div class="cap day" data-in=".04" data-out=".32"><h2>Morning</h2><p>One shirt before work. Lift the iron straight out by the handle.</p></div>
+    <div class="cap day" data-in=".37" data-out=".63"><h2>Midday</h2><p>The iron stands on its heel, so it takes up less of the counter than one lying flat.</p></div>
+    <div class="cap day" data-in=".68" data-out=".94"><h2>Evening</h2><p>Iron in, cord wound, plug tucked by the side. Nothing left hanging.</p></div>
+  </div></section>
+
+  <section data-h="210"><div class="pin">
+    <div class="cap" data-in=".22" data-out=".84"><h2>Curved where your hand goes</h2><p>Two quarter curves fall from the rim and leave a gap at the front. The handle and the cord both pass through it.</p></div>
+  </div></section>
+
+  <section id="parts" data-h="560"><div class="pin">
+    <div class="cap" data-in=".07" data-out=".2"><h2>The iron</h2><p>It stands heel down, with the plate turned towards the back panel.</p></div>
+    <div class="cap" data-in=".25" data-out=".37"><h2>Arched back</h2><p>The tallest piece, rounded at the top, with one hole through its centre line.</p></div>
+    <div class="cap" data-in=".41" data-out=".53"><h2>Curved front</h2><p>One panel with the gap cut into it. The wordmark sits at the lower left.</p></div>
+    <div class="cap" data-in=".57" data-out=".69"><h2>Sides and base</h2><p>Plain, square panels. They carry the weight and keep the box true.</p></div>
+    <div class="cap" data-in=".74" data-out=".9"><h2>Cord spool</h2><p>A rounded pad held off the side, wide enough to stop the loops sliding off.</p></div>
+  </div></section>
+
+  <section id="care" data-h="330" class="night"><div class="pin">
+    <div class="cap" data-in=".14" data-out=".5"><h2>Let the heat go first</h2><p>Unplug the iron and rest it on its heel until the plate is cool. Wood and a hot plate should never meet.</p><p class="cue fine">Move through the heat to stir it</p></div>
+    <div class="cap" data-in=".56" data-out=".74"><h2>Cool? Now put it away</h2><p>Lower it in heel first, handle to the front.</p></div>
+  </div></section>
+
+  <section data-h="230"><div class="pin">
+    <div class="cap" data-in=".14" data-out=".84"><h2>Seven turns and it’s tidy</h2><p>Bring the cord out through the gap, along the front and round the spool.</p></div>
+  </div></section>
+
+  <section id="finishes" data-h="330"><div class="pin">
+    <h2 id="fname" aria-live="polite">Amber</h2>
+    <div class="cap mid" data-in=".34" data-out=".94"><p id="fline"></p><div id="picks" role="group" aria-label="Wood finish"></div></div>
+  </div></section>
+
+  <section id="specs" data-h="210"><div class="pin">
+    <dl class="cap wide" data-in=".22" data-out=".86">
+      <div><dt>Width with spool</dt><dd>30 cm</dd></div><div><dt>Height</dt><dd>32 cm</dd></div>
+      <div><dt>Depth</dt><dd>17 cm</dd></div><div><dt>Holds</dt><dd>One iron</dd></div>
+      <p>Sample measurements. Replace them with the real ones before launch.</p>
+    </dl>
+  </div></section>
+
+  <section data-h="260"><div class="pin">
+    <div class="logo big" id="last" aria-hidden="true"></div>
+    <div class="cap low" data-in=".3" data-out="9"><p class="lead">Give the iron a place of its own.</p><a class="cue" href="#top">Back to the start</a></div>
+  </div></section>
+</main>
+
+<footer>
+  <img src="holder.jpg" width="1216" height="1360" loading="lazy" alt="The Wodraq holder on a stone block: a white steam iron stands in an orange-brown wooden box, its cord wound on the side spool.">
+  <div><h2>The holder itself</h2><p>Everything above is a 3D model drawn from this photo. Amber is the finish shown here. Walnut, Ash and Ebony are colour proposals.</p>
+  <nav><a href="#top">Start</a><a href="#parts">Parts</a><a href="#care">Care</a><a href="#finishes">Finishes</a></nav></div>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
