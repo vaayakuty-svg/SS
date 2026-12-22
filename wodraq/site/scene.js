@@ -15,7 +15,7 @@ export const FINISHES = {
 // every value a shot can set; keyframes list only what changes
 export const BASE = {
   yaw: -.62, el: .16, zoom: 1, ox: 0, oy: 0, ty: 2.05, ex: 0, sunX: -.7, sunY: .8, sun: 2.7, env: .42,
-  wall: .0, floor: .32, ember: 0, out: 0, spin: 0, steam: 0, lead: 1, coil: 1, burst: 0, ring: 0, rays: .6,
+  wall: .0, floor: .32, ember: 0, drop: 0, out: 0, spin: 0, steam: 0, lead: 1, coil: 1, burst: 0, ring: 0, rays: .6,
   bg1: '#e3d3bb', bg2: '#bfa585', tint: '#fff0dc',
 };
 
@@ -259,11 +259,12 @@ export function createStage(canvas, { ratio = 1, shadow = 2048, points = 46000 }
   place(body); body.updateMatrix(); model.updateMatrixWorld(true);
   const samples = () => {
     const faces = [], edges = []; let A = 0, E = 0; const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+    // the intro forms the empty holder: no iron, no cord
+    const skip = new Set([coil, lead]); for (const g of [iron, tail]) g.traverse(m => skip.add(m));
     model.traverse(m => {
-      if (!m.isMesh || m === label || m.material === hole) return;
+      if (skip.has(m) || !m.isMesh || m === label || m.material === hole) return;
       const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, p = g.attributes.position;
-      for (let i = 0; i < p.count; i += 3) { v.forEach((q, j) => q.fromBufferAttribute(p, i + j).applyMatrix4(m.matrixWorld)); const ar = e1.subVectors(v[1], v[0]).cross(e2.subVectors(v[2], v[0])).length() * (m === coil || m === lead ? 1.6 : m.parent === body || m.parent.parent === body ? 2.6 : 1); if (ar > 1e-7) { A += ar; faces.push([A, v.map(q => q.toArray())]); } }
-      if (m === coil || m === lead) return;
+      for (let i = 0; i < p.count; i += 3) { v.forEach((q, j) => q.fromBufferAttribute(p, i + j).applyMatrix4(m.matrixWorld)); const ar = e1.subVectors(v[1], v[0]).cross(e2.subVectors(v[2], v[0])).length(); if (ar > 1e-7) { A += ar; faces.push([A, v.map(q => q.toArray())]); } }
       const q = new THREE.EdgesGeometry(m.geometry, 14).attributes.position;
       for (let i = 0; i < q.count; i += 2) { v[0].fromBufferAttribute(q, i).applyMatrix4(m.matrixWorld); v[1].fromBufferAttribute(q, i + 1).applyMatrix4(m.matrixWorld); const l = v[0].distanceTo(v[1]); if (l > 1e-4) { E += l; edges.push([E, v[0].toArray(), v[1].toArray()]); } }
     });
@@ -348,6 +349,7 @@ export function createStage(canvas, { ratio = 1, shadow = 2048, points = 46000 }
     const o = p.out, arc = Math.sin(clamp(o) * Math.PI);
     const yw = Math.atan2(Math.sin(p.yaw), Math.cos(p.yaw)), away = V.set(-.62, .1, 2.9).applyAxisAngle(UP, -yw);
     body.position.set(lerp(HOME.p.x, away.x, ease(.35, 1, o)), lerp(HOME.p.y, away.y, ease(.5, 1, o)) + arc * 2.9, lerp(HOME.p.z, away.z, ease(.35, 1, o)));
+    body.position.y += p.drop * 8; body.visible = p.drop < .99; // drop 1: iron waiting above the frame
     body.rotation.set(lerp(HOME.r.x, 0, o), lerp(HOME.r.y, -2.15 - yw + p.spin, ease(.1, 1, o)), 0);
     drawTo(lead, p.lead * (1 - ease(0, .12, e)) * (o < .02 ? 1 : 0)); drawTo(coil, p.coil); tail.visible = p.coil > .97;
 

@@ -18,10 +18,11 @@ function run() {
   const make = wide => {
     const side = wide ? { ox: .2, oy: 0 } : { ox: 0, oy: .02 }, low = wide ? { ox: .2, oy: -.04 } : { ox: 0, oy: -.03 };
     return track([
-      [0, { ...low, yaw: -.62, zoom: wide ? 1.16 : 1 }],
+      [0, { ...low, drop: 1, lead: 0, coil: 0, yaw: -.62, zoom: wide ? 1.16 : 1 }],
       [.15, {}],
       [1, { yaw: -2.6, zoom: wide ? 1.3 : 1.12, el: .2, ...side }],
-      [1.55, { yaw: -Math.PI * 2 + .55, zoom: wide ? 1.12 : 1, el: .13 }],
+      [1.38, { drop: 0, yaw: -Math.PI * 2 + .45, zoom: wide ? 1.12 : 1, el: .15 }], // the iron comes down into the empty holder
+      [1.58, { lead: 1, yaw: -Math.PI * 2 + .2 }], [1.9, { coil: 1, el: .13 }],
       [2, { yaw: -Math.PI * 2 - .3, sunX: -1.15, sunY: .1, wall: .3, floor: .2, bg1: '#e9d9c4', bg2: '#c3b4a4', tint: '#ffe2c0', rays: .25 }],
       [2.35, { yaw: -Math.PI * 2 - .15, sunX: -.55, sunY: .7, bg1: '#efe5d3', bg2: '#d4c3a8', tint: '#fff6e8' }],
       [2.5, { sunX: 0, sunY: 1.05 }],

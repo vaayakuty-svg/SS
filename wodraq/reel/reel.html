@@ -31,8 +31,8 @@ const CAPS = [
 $('caps').innerHTML = CAPS.map(c => `<div class="c"><h2>${c[2]}</h2><p>${c[3]}</p></div>`).join('');
 const day = { bg1: '#e3d3bb', bg2: '#bfa585' };
 const shot = track([
-  [0, { yaw: -2.2, zoom: .84, oy: .015 }], [2.6, {}], [6, { yaw: -.72 }], [7.7, { yaw: -.55 }],
-  [9.6, { yaw: -PI2 + .5, el: .34, zoom: .84, oy: .06, ring: 1 }], [11.6, { yaw: -PI2 - .75, el: .28 }],
+  [0, { drop: 1, lead: 0, coil: 0, yaw: -2.2, zoom: .84, oy: .015 }], [2.6, {}], [6, { yaw: -.72 }], [7.7, { yaw: -.55 }],
+  [8.5, { yaw: -PI2 + 1.6, el: .26, zoom: .84, oy: .06 }], [9.6, { drop: 0, yaw: -PI2 + .3, el: .3 }], [10.1, { lead: 1, ring: 1 }], [11, { coil: 1, yaw: -PI2 - .5 }], [11.6, { yaw: -PI2 - .75, el: .28 }],
   [12.6, { ring: 0, floor: 0, ex: 1, ty: 11.8, zoom: 1.12, el: .2, oy: .06, yaw: -PI2 - .6 }], [13.5, { yaw: -PI2 - .4 }],
   [14.1, { ty: 7.2 }], [14.7, { yaw: -PI2 - .55 }], [15.2, { ty: 3.4 }], [15.8, { yaw: -PI2 - .35 }],
   [16.3, { ty: .1, el: .3 }], [16.8, { yaw: -PI2 - .6 }], [17.3, { ty: -2.6, el: .16, zoom: 1.4 }], [17.8, { yaw: -PI2 - .8, bg1: '#c9b397', bg2: '#a08464' }],
