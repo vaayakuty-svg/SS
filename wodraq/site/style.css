@@ -6,8 +6,8 @@ body{margin:0;color:var(--ink);font:400 17px/1.5 Outfit,"Avenir Next",system-ui,
 a{color:inherit;text-underline-offset:4px}
 :focus-visible{outline:2px solid currentColor;outline-offset:5px;border-radius:3px}
 #stage{position:fixed;inset:0;width:100%;height:100lvh;display:block}
-#veil{position:fixed;inset:0;background:#0f0a07;transition:opacity .6s;pointer-events:none}
-.ready #veil{opacity:0}
+#veil{position:fixed;inset:0;background:#0f0a07;transition:opacity .6s,visibility .6s;pointer-events:none}
+.ready #veil{opacity:0;visibility:hidden}
 header{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:10px var(--gut);transition:opacity .6s}
 header nav{display:flex;gap:4px 22px}
 header nav a,footer nav a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;text-decoration:none}
@@ -16,6 +16,8 @@ header nav a:hover,footer nav a:hover{text-decoration:underline}
 .logo svg{display:block;height:1em;overflow:visible}
 header .logo{font-size:25px;padding:10px 0}
 .intro header,.intro .pin{opacity:0}
+/* nothing but the dark intro shows while the 3D loads */
+.intro footer,body:not(.ready) #skip{visibility:hidden}
 .pin{transition:opacity .8s}
 #skip{position:fixed;z-index:6;right:var(--gut);bottom:24px;min-height:44px;padding:0 4px;border:0;background:none;color:#e6d3bd;font:500 15px Outfit,sans-serif;cursor:pointer}
 body:not(.intro) #skip{display:none}
@@ -40,7 +42,8 @@ dl.wide{margin:0;width:auto;right:var(--gut);display:grid;grid-template-columns:
 dl div{display:flex;flex-direction:column}
 dt{font-size:15px}dd{margin:0;font-size:clamp(27px,3.6vw,50px);line-height:1.1;letter-spacing:-.02em}
 dl p{grid-column:1/-1;font-size:15px}
-footer{position:relative;z-index:4;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:#5d2a0e;color:#fff1df}
+/* .999: a fully opaque footer makes Chromium skip drawing the canvas above it */
+footer{position:relative;z-index:4;opacity:.999;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:#5d2a0e;color:#fff1df}
 footer img{width:100%;height:100%;max-height:92svh;object-fit:cover;object-position:50% 62%;display:block}
 footer div{padding:clamp(32px,6vw,96px) var(--gut);align-self:end;max-width:560px}
 footer nav{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:20px}

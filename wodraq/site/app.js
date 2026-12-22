@@ -11,7 +11,6 @@ if (!stage) { document.body.className = 'flat'; } else run();
 function run() {
   const { track, FINISHES, clamp, ease } = S;
   const secs = $$('main section'), names = Object.keys(FINISHES);
-  secs.forEach(s => s.style.height = s.dataset.h + 'vh');
   const caps = $$('.cap').map(e => ({ e, s: secs.indexOf(e.closest('section')), a: +e.dataset.in, b: +e.dataset.out }));
   const day = { bg1: '#e3d3bb', bg2: '#bfa585' };
   // key = section index + progress through that section
