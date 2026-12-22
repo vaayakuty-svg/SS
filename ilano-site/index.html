@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ilano coconut milkshake</title>
+<meta name="claude:search" content="A scroll-driven 3D product website for Ilano, an imagined tender coconut milkshake in a can. Scrolling turns the can, takes it apart into milk, nata de coco and coconut, then swirls it in the dark; visitors can shake it and switch between four flavours. Bright lime, deep green and coral, with a particle intro. Also: 3D landing page, drink launch site, product scroll story.">
+<style>
+@font-face{font-family:Shrikhand;src:url(shrikhand.woff2) format("woff2");font-display:block}
+@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light;--bg:#062118;--ink:#fff3dc;--hot:#ff5a36}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,dl,dd{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.word{position:fixed;z-index:1;left:0;right:0;top:9svh;text-align:center;font:400 34vw/1 Shrikhand,Georgia,serif;white-space:nowrap;pointer-events:none;will-change:transform,opacity}
+#fword{font-size:20vw;top:9svh}
+#fog{position:fixed;z-index:2;inset:auto 0 0;height:42svh;opacity:0;pointer-events:none;background:linear-gradient(transparent,var(--bg) 38%)}
+header{position:absolute;z-index:5;inset:0 0 auto;padding:10px 16px}
+nav{display:flex;justify-content:space-between;max-width:1240px;margin:auto}
+nav a{font-weight:700;font-size:15px;text-decoration:none;min-height:44px;display:flex;align-items:center}
+nav a:hover{text-decoration:underline}
+main{position:relative;z-index:3}
+section{height:165svh;padding-inline:max(5vw,18px)}
+section>div{position:sticky;top:0;height:100svh;max-width:1240px;margin:auto;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:10px;padding-block:64px 34px}
+h2{font:400 clamp(34px,9vw,52px)/1.05 Shrikhand,Georgia,serif;text-wrap:balance}
+p{max-width:44ch;text-wrap:pretty}
+.lead{font-size:20px;line-height:1.35;font-weight:700;max-width:24ch}
+.btn{font:800 17px/1 Figtree,system-ui,sans-serif;min-height:50px;padding:0 24px;border:0;border-radius:25px;background:var(--hot);color:#2a0a02;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none;margin-top:6px}
+.btn:active{transform:scale(.96)}
+#picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:440px;margin-top:4px}
+#picks button{font:700 15px/1.1 Figtree,system-ui,sans-serif;min-height:46px;border-radius:23px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;padding:0 14px;text-align:left}
+#picks i{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid #fff3dc}
+#picks [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#facts dl{width:100%;max-width:440px;display:grid;gap:9px}
+#facts dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;font-weight:700}
+#facts dl div::after{content:"";grid-column:1/-1;height:10px;border-radius:5px;width:var(--w);background:var(--hot);margin-top:3px}
+#facts dd{font-variant-numeric:tabular-nums}
+small{font-size:14px;line-height:1.4;max-width:52ch}
+#end{height:100svh}
+#skip{position:fixed;z-index:9;right:10px;bottom:14px;min-height:44px;padding:0 14px;background:none;border:0;color:#fff3dc;font:700 15px Figtree,system-ui,sans-serif;cursor:pointer}
+.intro main,.intro header{opacity:0}
+main,header{transition:opacity .6s}
+#flat{display:none;position:fixed;z-index:2;left:50%;top:26svh;height:44svh;aspect-ratio:.45;transform:translateX(-50%);border-radius:9% 9% 7% 7%/5%;object-fit:cover}
+@media(min-width:860px){
+ .word{text-align:left;left:max(5vw,calc(50vw - 620px));font-size:min(23vw,42svh);top:20svh}
+ #fword{font-size:min(16vw,30svh);top:16svh}
+ section>div{justify-content:center}
+ #hero>div,#flavours>div,#end>div{justify-content:flex-end;padding-bottom:11svh}
+ section p,section h2,section small,#facts dl{max-width:min(440px,40vw)}
+ nav{justify-content:flex-start;gap:32px}
+}
+@media(max-height:620px){section>div{padding-bottom:18px;gap:6px}.lead{font-size:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}main,header{transition:none}}
+</style>
+</head>
+<body class="intro">
+<header><nav aria-label="Main"><a href="#inside">Inside</a><a href="#shake">Shake</a><a href="#flavours">Flavours</a><a href="#facts">Facts</a></nav></header>
+<h1 class="word" id="word">Ilano</h1>
+<div class="word" id="fword" aria-hidden="true">Coconut</div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="fog"></div>
+<canvas id="flat" aria-hidden="true"></canvas>
+<main>
+<section id="hero"><div><p class="lead">Tender coconut milkshake with chewy nata de coco.</p><a class="btn" href="#flavours">Choose a flavour</a></div></section>
+<section id="young"><div><h2>Picked while it is still soft</h2><p>A young coconut has flesh you can lift with a spoon. That is the part we blend, before it turns firm and dry.</p></div></section>
+<section id="inside"><div><h2>Cold milk</h2><p>Whole milk goes in first. It carries the coconut and keeps the shake smooth down to the last sip.</p></div></section>
+<section id="nata"><div><h2>Nata de coco</h2><p>Clear, springy cubes made by fermenting coconut water. They are the bit you chew.</p></div></section>
+<section id="flesh"><div><h2>Tender coconut</h2><p>Scooped from the shell and blended in, so the flavour comes from the fruit.</p></div></section>
+<section id="can"><div><h2>Sealed in a slim can</h2><p>Aluminium chills quickly, keeps light out and can be recycled when you are done.</p></div></section>
+<section id="shake"><div><h2>Shake it first</h2><p>The cubes settle at the bottom. A few good shakes bring them back up.</p><button class="btn" id="shk" type="button">Shake the can</button></div></section>
+<section id="flavours"><div><h2 id="fname">Tender coconut</h2><p id="fdesc" aria-live="polite">The original. Milky, light and barely sweet.</p><div id="picks" role="group" aria-label="Flavour"></div></div></section>
+<section id="facts"><div><h2>What is in 250 ml</h2><dl>
+<div style="--w:62%"><dt>Whole milk</dt><dd>62%</dd></div>
+<div style="--w:18%"><dt>Tender coconut</dt><dd>18%</dd></div>
+<div style="--w:13%"><dt>Nata de coco</dt><dd>13%</dd></div>
+<div style="--w:7%"><dt>Cane sugar</dt><dd>7%</dd></div></dl><small>Sample recipe for the original flavour. Contains milk.</small></div></section>
+<section id="end"><div><p class="lead">Best straight from the fridge.</p><a class="btn" href="#hero">Back to the top</a><small>Ilano is an imagined drink, so the recipe and flavours are sample content.</small></div></section>
+</main>
+<button id="skip" type="button">Skip intro</button>
+<script src="three.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
