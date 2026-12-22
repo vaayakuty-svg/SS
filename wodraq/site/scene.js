@@ -183,9 +183,9 @@ export function createStage(canvas, { ratio = 1, shadow = 2048, points = 46000 }
   const iron = P.iron, body = new THREE.Group(); iron.add(body);
   add(body, loft([{ z: 0, p: drop(.68, 3.86) }, { z: .02, p: drop(.71, 3.92, -.02) }, { z: .08, p: drop(.71, 3.92, -.02) }]), sole);
   add(body, loft([{ z: .08, p: drop(.66, 3.82) }, { z: .12, p: drop(.69, 3.86, -.01) }, { z: .26, p: drop(.685, 3.84, -.01) }, { z: .36, p: drop(.65, 3.74, 0) }, { z: .42, p: drop(.57, 3.6, .04) }]), white);
-  add(body, loft([{ z: .38, p: drop(.56, 3.4, .1) }, { z: .6, p: drop(.52, 3.1, .12) }, { z: .85, p: drop(.42, 2.5, .15) }, { z: 1.02, p: drop(.3, 2, .2) }, { z: 1.08, p: drop(.2, 1.7, .3) }]), dark);
-  const outer = new THREE.CatmullRomCurve3([[.36, 3.72], [.78, 3.2], [1.16, 2.55], [1.42, 1.8], [1.5, 1.05], [1.42, .42], [1.22, .08]].map(([z, y]) => new THREE.Vector3(z, y, 0)));
-  const inner = [[.95, .04], [.42, .02], [.42, .24], [.95, .3], [1.12, .55], [1.16, 1.1], [1.06, 1.75], [.8, 2.45], [.5, 3.0], [.3, 3.45]];
+  add(body, loft([{ z: .38, p: drop(.56, 3.4, .1) }, { z: .65, p: drop(.53, 3.1, .1) }, { z: .9, p: drop(.46, 2.75, .1) }, { z: 1.12, p: drop(.36, 2.3, .14) }, { z: 1.28, p: drop(.24, 1.8, .3) }]), dark);
+  const outer = new THREE.CatmullRomCurve3([[.36, 3.72], [.78, 3.2], [1.16, 2.55], [1.44, 1.85], [1.52, 1.2], [1.4, .55], [1.16, .06]].map(([z, y]) => new THREE.Vector3(z, y, 0)));
+  const inner = [[1.0, .02], [.42, .02], [.42, .16], [.92, .2], [1.16, .6], [1.27, 1.2], [1.2, 1.8], [.93, 2.5], [.6, 3.05], [.34, 3.45]];
   const hs = new THREE.Shape(); outer.getPoints(50).forEach((p, i) => i ? hs.lineTo(p.x, p.y) : hs.moveTo(p.x, p.y)); hs.lineTo(...inner[0]); hs.lineTo(...inner[1]); hs.lineTo(...inner[2]); hs.splineThru(inner.slice(3).map(p => new THREE.Vector2(...p))); hs.closePath();
   const hw = .3, hg = new THREE.ExtrudeGeometry(hs, { depth: hw, bevelThickness: .12, bevelSize: .09, bevelOffset: -.09, bevelSegments: 8, curveSegments: 40 }).translate(0, 0, -hw / 2);
   add(body, hg, white).rotation.y = -Math.PI / 2;
@@ -196,21 +196,21 @@ export function createStage(canvas, { ratio = 1, shadow = 2048, points = 46000 }
   onHandle(new RoundedBoxGeometry(.4, .14, .16, 4, .05), slate, .485, .05);
   for (const s of [-1, 1]) onHandle(new RoundedBoxGeometry(.2, .42, .2, 4, .05), slate, .575, .06, s * .105);
   for (const s of [-1, 1]) {
-    const g = new THREE.Group(); g.position.set(s * .43, 1.15, .72); g.rotation.set(0, s * Math.PI / 2, 0); g.rotateX(-.14); g.scale.x = .95 / 1.15; body.add(g);
+    const g = new THREE.Group(); g.position.set(s * .47, 1.4, .84); g.rotation.set(0, s * Math.PI / 2, 0); g.rotateX(-.14); g.scale.x = .98 / 1.2; body.add(g);
     add(g, new THREE.CylinderGeometry(.33, .34, .12, 48).rotateX(Math.PI / 2), white, 0, 0, .02);
     add(g, new THREE.CylinderGeometry(.27, .27, .1, 48).rotateX(Math.PI / 2), grey, 0, 0, .07);
     add(g, new THREE.TorusGeometry(.19, .008, 6, 48), slate, 0, 0, .122);
     add(g, new RoundedBoxGeometry(.035, .11, .02, 2, .008), slate, 0, .2, .122);
     for (let i = 0; i < 30; i++) { const t = i / 30 * Math.PI * 2, m = add(g, new THREE.BoxGeometry(.02, .02, .1), grey, Math.cos(t) * .335, Math.sin(t) * .335, .02); m.rotation.z = t; }
   }
-  const relief = new THREE.Group(); relief.position.set(0, .3, 1.34); relief.rotation.x = Math.PI / 2 + .3; body.add(relief);
+  const relief = new THREE.Group(); relief.position.set(0, .2, 1.24); relief.rotation.x = Math.PI / 2 + .35; body.add(relief);
   for (let i = 0; i < 6; i++) add(relief, new THREE.TorusGeometry(.075 - i * .003, .02, 8, 18).rotateX(Math.PI / 2), white, 0, i * .055, 0);
 
   // seated: heel on the shelf, plate against the arch, right edge by the side wall, handle filling the gap
-  const HOME = { p: new THREE.Vector3(.47, lo + .005, -.5), r: new THREE.Euler(0, -.3, 0) };
-  body.scale.set(1.2, .95, 1.15); body.position.copy(HOME.p); body.rotation.copy(HOME.r); body.updateMatrix();
+  const HOME = { p: new THREE.Vector3(.5, lo + .005, -.42), r: new THREE.Euler(0, -.4, 0) };
+  body.scale.set(1.2, .98, 1.2); body.position.copy(HOME.p); body.rotation.copy(HOME.r); body.updateMatrix();
   const cp = (y, z) => new THREE.Vector3(0, y, z).applyMatrix4(body.matrix).toArray();
-  const lead = cord([cp(.24, 1.55), cp(.18, 1.68), [-.04, .5, 1.5], [.1, .28, 1.36], [.5, .15, 1.24], [1.1, .14, 1.22], [1.55, .2, 1.18], [1.72, .34, .95], [1.66, .62, .62], [px + .09, py - .2, .5]], .062, 260);
+  const lead = cord([cp(.12, 1.48), cp(.04, 1.6), [-.22, .4, 1.42], [0, .23, 1.34], [.5, .15, 1.24], [1.1, .14, 1.22], [1.55, .2, 1.18], [1.72, .34, .95], [1.66, .62, .62], [px + .09, py - .2, .5]], .062, 260);
   lead.castShadow = lead.receiveShadow = true; model.add(lead);
 
   /* ---------- floor, wall, offcuts, orbiting words ---------- */
@@ -378,5 +378,5 @@ export function createStage(canvas, { ratio = 1, shadow = 2048, points = 46000 }
     if (steam.visible && pointer.x < 5) { ray.setFromCamera(pointer, cam); ray.ray.intersectPlane(pl, sU.m.value); } else sU.m.value.set(99, 99, 0);
     renderer.render(scene, cam);
   }
-  return { resize, render, setFinish, pointer, renderer };
+  return { resize, render, setFinish, pointer, renderer, model, body, HOME, frontShape: f, cam };
 }
