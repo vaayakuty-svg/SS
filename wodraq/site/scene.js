@@ -117,7 +117,7 @@ export function createStage(canvas, { ratio = 1, shadow = 2048, points = 46000 }
   const slab = (shape, d, b = .012) => new THREE.ExtrudeGeometry(shape, { depth: d - 2 * b, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 3, curveSegments: 48 }).translate(0, 0, b);
 
   // front panel: two quarter curves falling to a gap for the handle and cord
-  const f = new THREE.Shape(), n = .5, lo = .56, r = .11;
+  const f = new THREE.Shape(), n = .44, lo = .56, r = .1;
   f.moveTo(-W / 2, 0); f.lineTo(W / 2, 0); f.lineTo(W / 2, H); f.lineTo(1.3, H);
   f.bezierCurveTo(.86, H, n + .02, 1.62, n, lo + r); f.quadraticCurveTo(n, lo, n - r, lo);
   f.lineTo(-n + r, lo); f.quadraticCurveTo(-n, lo, -n, lo + r);
@@ -126,7 +126,7 @@ export function createStage(canvas, { ratio = 1, shadow = 2048, points = 46000 }
 
   const rect = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.closePath(); return s; };
   for (const s of [-1, 1]) add(P.sides, slab(rect(D - T, H), T), woodMat('zyx', 5 + s), s > 0 ? W / 2 - T : -W / 2, 0, -T / 2).rotation.y = Math.PI / 2;
-  add(P.base, new RoundedBoxGeometry(W - 2 * T, T, D - T, 3, .02), woodMat('yxz', 8), 0, T / 2, -T / 2);
+  add(P.base, new RoundedBoxGeometry(W - 2 * T, T, D - T, 3, .02), woodMat('yxz', 8), 0, lo - T / 2, -T / 2); // shelf level with the gap: the iron stands on it
   add(P.back, slab(rect(W - 2 * T, H), T), woodMat('xyz', 11), 0, 0, -D / 2);
   const a = new THREE.Shape(), R = 1.16; a.moveTo(-R, 0); a.lineTo(R, 0); a.lineTo(R, 2.9); a.absarc(0, 2.9, R, 0, Math.PI); a.closePath();
   const hp = new THREE.Path(); hp.absarc(0, 3.35, .055, 0, 7); a.holes.push(hp);
@@ -191,23 +191,26 @@ export function createStage(canvas, { ratio = 1, shadow = 2048, points = 46000 }
   add(body, hg, white).rotation.y = -Math.PI / 2;
   const onHandle = (geo, mat, u, lift, x = 0) => { const p = outer.getPointAt(u), t = outer.getTangentAt(u), m = add(body, geo, mat, x, p.y + t.x * lift, p.x - t.y * lift); m.rotation.x = Math.atan2(-t.x, -t.y); return m; };
   onHandle(new RoundedBoxGeometry(.36, .78, .1, 4, .05), tank, .33, .0);
-  onHandle(new THREE.CylinderGeometry(.13, .14, .1, 32).rotateX(Math.PI / 2), slate, .32, .05);
-  onHandle(new THREE.TorusGeometry(.135, .014, 8, 32), metal, .32, .1);
+  onHandle(new THREE.CylinderGeometry(.13, .14, .1, 32).rotateX(Math.PI / 2), slate, .32, .05).scale.x = .8;
+  onHandle(new THREE.TorusGeometry(.135, .014, 8, 32), metal, .32, .1).scale.x = .8;
   onHandle(new RoundedBoxGeometry(.4, .14, .16, 4, .05), slate, .485, .05);
   for (const s of [-1, 1]) onHandle(new RoundedBoxGeometry(.2, .42, .2, 4, .05), slate, .575, .06, s * .105);
   for (const s of [-1, 1]) {
-    const g = new THREE.Group(); g.position.set(s * .43, 1.15, .72); g.rotation.set(0, s * Math.PI / 2, 0); g.rotateX(-.14); body.add(g);
+    const g = new THREE.Group(); g.position.set(s * .43, 1.15, .72); g.rotation.set(0, s * Math.PI / 2, 0); g.rotateX(-.14); g.scale.x = .95 / 1.15; body.add(g);
     add(g, new THREE.CylinderGeometry(.33, .34, .12, 48).rotateX(Math.PI / 2), white, 0, 0, .02);
     add(g, new THREE.CylinderGeometry(.27, .27, .1, 48).rotateX(Math.PI / 2), grey, 0, 0, .07);
     add(g, new THREE.TorusGeometry(.19, .008, 6, 48), slate, 0, 0, .122);
     add(g, new RoundedBoxGeometry(.035, .11, .02, 2, .008), slate, 0, .2, .122);
     for (let i = 0; i < 30; i++) { const t = i / 30 * Math.PI * 2, m = add(g, new THREE.BoxGeometry(.02, .02, .1), grey, Math.cos(t) * .335, Math.sin(t) * .335, .02); m.rotation.z = t; }
   }
-  const relief = new THREE.Group(); relief.position.set(0, .18, 1.32); relief.rotation.x = Math.PI / 2 + .5; body.add(relief);
+  const relief = new THREE.Group(); relief.position.set(0, .3, 1.34); relief.rotation.x = Math.PI / 2 + .3; body.add(relief);
   for (let i = 0; i < 6; i++) add(relief, new THREE.TorusGeometry(.075 - i * .003, .02, 8, 18).rotateX(Math.PI / 2), white, 0, i * .055, 0);
 
-  const HOME = { p: new THREE.Vector3(.42, .5, -.12), r: new THREE.Euler(-.05, -.6, 0) };
-  const lead = cord([[-.4, .62, 1.0], [-.42, .6, 1.2], [-.36, .4, 1.3], [-.1, .24, 1.26], [.4, .15, 1.22], [1.1, .14, 1.22], [1.55, .2, 1.18], [1.72, .34, .95], [1.66, .62, .62], [px + .09, py - .2, .5]], .062, 260);
+  // seated: heel on the shelf, plate against the arch, right edge by the side wall, handle filling the gap
+  const HOME = { p: new THREE.Vector3(.47, lo + .005, -.5), r: new THREE.Euler(0, -.3, 0) };
+  body.scale.set(1.2, .95, 1.15); body.position.copy(HOME.p); body.rotation.copy(HOME.r); body.updateMatrix();
+  const cp = (y, z) => new THREE.Vector3(0, y, z).applyMatrix4(body.matrix).toArray();
+  const lead = cord([cp(.24, 1.55), cp(.18, 1.68), [-.04, .5, 1.5], [.1, .28, 1.36], [.5, .15, 1.24], [1.1, .14, 1.22], [1.55, .2, 1.18], [1.72, .34, .95], [1.66, .62, .62], [px + .09, py - .2, .5]], .062, 260);
   lead.castShadow = lead.receiveShadow = true; model.add(lead);
 
   /* ---------- floor, wall, offcuts, orbiting words ---------- */
