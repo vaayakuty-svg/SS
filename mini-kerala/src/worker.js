@@ -7,15 +7,20 @@ import orbit from '../public/three/controls/OrbitControls.jstxt';
 import gltf from '../public/three/loaders/GLTFLoader.jstxt';
 import person from '../public/person.glb.gz';
 import world from '../public/world.jstxt';
+import cars from '../public/cars.glb.gz';
+import carjs from '../public/cars.jstxt';
+import solid from '../public/solid.bin';
 import buf from '../public/three/utils/BufferGeometryUtils.jstxt';
 const JS = 'text/javascript; charset=utf-8', BIN = 'application/octet-stream';
-const VERSION = '5';   // raise together with ?v= in index.html whenever a file changes
+const VERSION = '6';   // raise together with ?v= in index.html whenever a file changes
 const FILES = {
   '/': [page, 'text/html; charset=utf-8'], '/kerala.glb.gz': [model, BIN], '/ground.bin': [ground, BIN],
   '/three/three.module.min.js': [three, JS], '/three/controls/OrbitControls.js': [orbit, JS], '/three/loaders/GLTFLoader.js': [gltf, JS],
-  '/person.glb.gz': [person, BIN], '/world.js': [world, JS], '/three/utils/BufferGeometryUtils.js': [buf, JS],
+  '/person.glb.gz': [person, BIN], '/world.js': [world, JS],
+  '/cars.glb.gz': [cars, BIN], '/cars.js': [carjs, JS], '/solid.bin': [solid, BIN], '/three/utils/BufferGeometryUtils.js': [buf, JS],
 };
-const MAX = 24, STALE = 20000, PHRASES = 4, COLORS = 6;
+const MAX = 24, STALE = 20000, PHRASES = 4, COLORS = 6, SEATS = 4;
+const HOME = [{ x: -1.6, z: -0.32, a: 3.14 }, { x: -0.25, z: -0.36, a: 3.14 }];   // where the cars are parked; same as HOME in index.html
 
 export default {
   async fetch(req, env) {
@@ -35,14 +40,16 @@ export default {
 };
 
 const num = (v, a, b) => (Number.isFinite(v) ? Math.round(Math.min(b, Math.max(a, v)) * 1000) / 1000 : 0);
-const pub = ({ id, n, c, x, z, a, m }) => ({ id, n, c, x, z, a, m });
+const pub = ({ id, n, c, x, z, a, m, v = -1, q = 0 }) => ({ id, n, c, x, z, a, m, v, q });
 
-// One shared world. Nothing is stored: a player exists only while the socket is open.
+// One shared world. A player exists only while the socket is open. Only the two parking places are stored.
+// v is the car a player sits in (-1 none), q the seat (0 drives). The driver's position is the car's position.
 export class World extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'q'));
     this.swept = 0;
+    ctx.blockConcurrencyWhile(async () => { this.cars = (await ctx.storage.get('cars')) || HOME.map(c => ({ ...c })); });
   }
   async fetch() {
     const [client, server] = Object.values(new WebSocketPair());
@@ -56,9 +63,19 @@ export class World extends DurableObject {
     const s = JSON.stringify(msg);
     for (const w of this.ctx.getWebSockets()) if (w !== skip && w.deserializeAttachment()?.n) try { w.send(s); } catch {}
   }
+  players(skip) { return this.ctx.getWebSockets().map(w => w !== skip && w.deserializeAttachment()).filter(p => p?.n); }
+  carNow(k, ps) { const d = ps.find(p => p.v === k && p.q === 0); return d ? { x: d.x, z: d.z, a: d.a } : this.cars[k]; }
+  // the driver is gone: the car stays where it is
+  park(p) {
+    if (p.v >= 0 && p.q === 0) {
+      this.cars[p.v] = { x: p.x, z: p.z, a: p.a };
+      this.ctx.storage.put('cars', this.cars);
+      this.all({ t: 'car', k: p.v, ...this.cars[p.v] });
+    }
+  }
   drop(ws) {
     const p = ws.deserializeAttachment();
-    if (p?.n) { ws.serializeAttachment(null); this.all({ t: 'bye', id: p.id }, ws); }
+    if (p?.n) { ws.serializeAttachment(null); this.park(p); this.all({ t: 'bye', id: p.id }, ws); }
   }
   // phones that vanish without closing the socket
   sweep(force) {
@@ -77,15 +94,33 @@ export class World extends DurableObject {
     let p = ws.deserializeAttachment();
     if (d.t === 'join' && !p) {
       const n = String(d.n ?? '').replace(/[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]/gu, '').trim();
-      p = { id: crypto.randomUUID().slice(0, 8), n: [...n].slice(0, 14).join('') || 'Guest', c: num(Math.trunc(d.c), 0, COLORS - 1), x: num(d.x, -10, 10), z: num(d.z, -10, 10), a: num(d.a, -7, 7), m: 0, at: Date.now() };
-      const others = this.ctx.getWebSockets().map(w => w !== ws && w.deserializeAttachment()).filter(q => q?.n).map(pub);
+      p = { id: crypto.randomUUID().slice(0, 8), n: [...n].slice(0, 14).join('') || 'Guest', c: num(Math.trunc(d.c), 0, COLORS - 1), x: num(d.x, -10, 10), z: num(d.z, -10, 10), a: num(d.a, -7, 7), m: 0, v: -1, q: 0, at: Date.now() };
+      const others = this.players(ws);
+      if (!others.length) { this.cars = HOME.map(c => ({ ...c })); this.ctx.storage.put('cars', this.cars); }   // an empty world tidies up
       ws.serializeAttachment(p);
-      ws.send(JSON.stringify({ t: 'hi', id: p.id, all: others }));
+      ws.send(JSON.stringify({ t: 'hi', id: p.id, all: others.map(pub), cars: this.cars.map((_, k) => this.carNow(k, others)) }));
       this.all({ t: 'in', p: pub(p) }, ws);
     } else if (p && d.t === 's') {
+      if (p.v >= 0 && p.q > 0) return;   // passengers are where the car is
       Object.assign(p, { x: num(d.x, -10, 10), z: num(d.z, -10, 10), a: num(d.a, -7, 7), m: d.m ? 1 : 0, at: Date.now() });
       ws.serializeAttachment(p);
       this.all({ t: 's', id: p.id, x: p.x, z: p.z, a: p.a, m: p.m }, ws);
+    } else if (p && d.t === 'ride' && Number.isInteger(d.k) && d.k >= 0 && d.k < HOME.length) {
+      const ps = this.players(ws), c = this.carNow(d.k, ps), taken = ps.filter(o => o.v === d.k).map(o => o.q);
+      if (p.v >= 0 ? p.v !== d.k || p.q === 0 : Math.hypot(p.x - c.x, p.z - c.z) > 1.6) return;
+      let q = 0; while (taken.includes(q)) q++;
+      if (p.v >= 0 && q > 0) return;   // already riding and somebody else drives
+      if (q >= SEATS) return ws.send(JSON.stringify({ t: 'ride', id: p.id, v: -1 }));
+      Object.assign(p, { v: d.k, q, at: Date.now() }, q === 0 ? c : {});
+      ws.serializeAttachment(p);
+      this.all({ t: 'ride', id: p.id, v: p.v, q });
+    } else if (p && d.t === 'off' && p.v >= 0) {
+      this.park(p);
+      Object.assign(p, { v: -1, q: 0, x: num(d.x, -10, 10), z: num(d.z, -10, 10), at: Date.now() });
+      ws.serializeAttachment(p);
+      this.all({ t: 'off', id: p.id, x: p.x, z: p.z }, ws);
+    } else if (p && d.t === 'horn' && p.v >= 0 && p.q === 0) {
+      this.all({ t: 'horn', id: p.id }, ws);
     } else if (p && d.t === 'say' && Number.isInteger(d.k) && d.k >= 0 && d.k < PHRASES) {
       this.all({ t: 'say', id: p.id, k: d.k }, ws);
     }

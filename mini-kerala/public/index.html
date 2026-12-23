@@ -30,6 +30,9 @@ input[type=text]{width:100%;font:inherit;font-size:18px;height:48px;padding:0 14
 #msg{position:fixed;left:16px;right:16px;top:calc(122px + var(--t));text-align:center;pointer-events:none}
 #msg span{display:inline-block;background:var(--card);padding:6px 14px;border-radius:16px}#msg span:empty{display:none}
 @media(min-aspect-ratio:1/1){#join{left:auto;right:20px;bottom:16px;width:360px;border-radius:24px;padding-bottom:20px}}
+#act{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(178px + var(--b));background:var(--on);color:#fff;font-size:18px;min-height:52px;border-radius:26px;white-space:nowrap}
+#ped{position:fixed;right:16px;bottom:calc(26px + var(--b));display:grid;grid-template-columns:auto auto;gap:10px;justify-items:end;align-items:end;touch-action:none}
+#ped .p{width:84px;height:104px;border-radius:20px;touch-action:none;-webkit-user-select:none}#gas{background:#1d7a48;color:#fff}#brk{background:var(--on);color:#fff}#ped .p.on{filter:brightness(1.35);transform:translateY(3px)}
 </style>
 <script type="importmap">{"imports":{"three":"/three/three.module.min.js","three/addons/":"/three/"}}</script>
 </head><body>
@@ -45,11 +48,14 @@ input[type=text]{width:100%;font:inherit;font-size:18px;height:48px;padding:0 14
 </form>
 <div id="pad" hidden><div id="nub"></div></div>
 <div id="say" hidden></div>
+<div id="ped" hidden><button id="horn">Horn</button><button id="out">Get out</button><button id="brk" class="p" aria-label="Brake and reverse">Brake</button><button id="gas" class="p" aria-label="Accelerate">Gas</button></div>
+<button id="act" hidden></button>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {make} from '/world.js?v=5';
+import {make} from '/world.js?v=6';
+import {Fleet,INFO} from '/cars.js?v=6';
 const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COL=['#d3222a','#1f6fd1','#f2a91b','#1d9a57','#8a3fc0','#e8579a'], SAY=['Hi!','Come here!','Awesome!',"Let's go!"];
 const mem={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -88,11 +94,15 @@ function person(n,c){const g=human.clone(true),N=k=>g.getObjectByName(k),sw={val
   g.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;if(o.material.name=='pshirt')o.material=shirt;
     if(/^p(mundu|gold)$/.test(o.material.name)){const m=o.material.clone();own.push(m);m.side=T.DoubleSide;o.material=m;o.castShadow=true;   // the cloth swings with the legs
       m.onBeforeCompile=s=>{s.uniforms.uS=sw;s.vertexShader='uniform float uS;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat t=clamp((.98-position.y)/.88,0.,1.),sd=smoothstep(-.12,.12,position.x)*2.-1.;transformed.z+=-sd*uS*.34*t*t*(position.z*-sd*uS>0.?1.25:.55);')};m.customProgramCacheKey=()=>'mundu'}});
-  const p={n,c,g,own,sw_:sw,legs:[N('legL'),N('legR')],arms:[N('armL'),N('armR')],fore:[N('foreL'),N('foreR')],x:0,z:0,a:0,y:.4,ph:0,sw:0,wave:0,say:''};
+  const p={v:-1,q:0,n,c,g,own,sw_:sw,legs:[N('legL'),N('legR')],arms:[N('armL'),N('armR')],fore:[N('foreL'),N('foreR')],x:0,z:0,a:0,y:.4,ph:0,sw:0,wave:0,say:''};
   p.tag=new T.Sprite(new T.SpriteMaterial({depthTest:false,transparent:true,fog:false,toneMapped:false}));p.tag.center.set(.5,0);p.tag.renderOrder=9;p.tag.layers.set(1);S.add(p.tag);label(p);S.add(g);return p}
 function remove(p){S.remove(p.g,p.tag);p.own.forEach(m=>m.dispose());p.tag.material.map.dispose();p.tag.material.dispose();clearTimeout(p.sayT)}
 function speak(p,k){p.say=SAY[k]||'';p.wave=2.2;label(p);clearTimeout(p.sayT);p.sayT=setTimeout(()=>{p.say='';label(p)},4000)}
-function pose(p,moving,d){p.sw+=((moving?1:0)-p.sw)*Math.min(1,d*10);p.ph+=d*(moving?10:1.6);const s=Math.sin(p.ph)*p.sw;p.sw_.value=s;p.legs[0].rotation.x=-s*.42;p.legs[1].rotation.x=s*.42;
+function sit(p,d){const c=fleet.list[p.v],I=c.I,[x,z]=I.seats[p.q],w=p.q==0;p.g.traverse(o=>{if(/^(leg[LR]|mundu)$/.test(o.name))o.visible=false});p.low=1;p.sw=0;p.wave=Math.max(0,p.wave-d);
+  p.g.position.set(x,I.floor-.63,z).applyMatrix4(c.g.matrixWorld);p.g.quaternion.copy(c.g.quaternion);const t=c.st*.9;
+  p.arms[0].rotation.set(w?-.78+t*.5:-.35,0,w?-.02:-.1);p.fore[0].rotation.set(w?-1.0:-1.1,0,0);p.arms[1].rotation.set(w?-.78-t*.5:-.35,0,w?.02:.1);p.fore[1].rotation.set(w?-1.0:-1.1,0,0);if(p.wave&&!w)p.fore[1].rotation.set(-2.1,0,.25*Math.sin(p.wave*9));
+  p.x=p.tx=c.x;p.z=p.tz=c.z;p.y=c.y;p.a=c.a;const k=Math.max(.42,cam.position.distanceTo(p.g.position)*.19);p.tag.scale.set(k,k*.375,1);p.tag.position.set(c.x,c.y+.33+p.q*k*.17,c.z)}
+function pose(p,moving,d){if(p.v>=0)return sit(p,d);if(p.low){p.low=0;p.g.rotation.set(0,p.a,0);p.fore.forEach(o=>o.rotation.set(0,0,0));p.g.traverse(o=>{o.visible=true})}p.sw+=((moving?1:0)-p.sw)*Math.min(1,d*10);p.ph+=d*(moving?10:1.6);const s=Math.sin(p.ph)*p.sw;p.sw_.value=s;p.legs[0].rotation.x=-s*.42;p.legs[1].rotation.x=s*.42;
   p.wave=Math.max(0,p.wave-d);const br=.02*Math.sin(p.ph)*(1-p.sw);p.arms[0].rotation.set(s*.5+br,0,-.09);p.fore[0].rotation.x=-.18-.3*Math.max(0,-s)-.15*p.sw;
   if(p.wave){p.arms[1].rotation.set(-.2,0,2.35);p.fore[1].rotation.set(0,0,.35+.45*Math.sin(p.wave*9))}else{p.arms[1].rotation.set(-s*.5+br,0,.09);p.fore[1].rotation.set(-.18-.3*Math.max(0,s)-.15*p.sw,0,0)}
   p.y+=(high(p.x,p.z,p.y)-p.y)*Math.min(1,d*14);p.g.position.set(p.x,p.y+Math.abs(Math.cos(p.ph))*.005*p.sw,p.z);p.g.rotation.y=p.a;
@@ -100,20 +110,41 @@ function pose(p,moving,d){p.sw+=((moving?1:0)-p.sw)*Math.min(1,d*10);p.ph+=d*(mo
 
 // ---------- shared world
 let me=null,ws=null,retry=0,stopped=false,sent='',sentAt=0;const others=new Map();
-const chips=()=>{$('who').replaceChildren(...[...others].map(([id,p])=>{const b=document.createElement('button'),i=document.createElement('i');i.style.background=COL[p.c];b.append(i,p.n);b.title='Go to them';b.onclick=()=>near(id);return b}));if(!others.size){const b=document.createElement('button');b.textContent='Only you here now';b.onclick=invite;$('who').append(b)}};
-function near(id){const p=others.get(id);if(!p)return;for(let r=.3;r<1.6;r+=.15)for(let k=0;k<10;k++){const a=k*.63+p.ta,x=p.tx+Math.sin(a)*r,z=p.tz+Math.cos(a)*r;if(free(x,z)){me.x=x;me.z=z;me.y=high(x,z);me.a=Math.atan2(p.tx-x,p.tz-z);yaw=me.a+Math.PI;return}}}
-function add(d){if(others.has(d.id))remove(others.get(d.id));const p=person(d.n,d.c);Object.assign(p,{x:d.x,z:d.z,a:d.a,tx:d.x,tz:d.z,ta:d.a,m:d.m,y:high(d.x,d.z)});others.set(d.id,p)}
+const chips=()=>{$('who').replaceChildren(...[...others].map(([id,p])=>{const b=document.createElement('button'),i=document.createElement('i');i.style.background=COL[p.c];b.append(i,p.n);b.title='Go to them';b.onclick=()=>near(id);return b}));if(!others.size){const b=document.createElement('button');b.textContent='Only you here now';b.onclick=invite;$('who').append(b)}
+  INFO.forEach((c,k)=>{const b=document.createElement('button'),i=document.createElement('i');i.style.cssText=`background:${c.dot};border-radius:3px`;b.append(i,c.label);b.title='Go to this car';b.onclick=()=>toCar(k);$('who').append(b)})};
+// ---------- cars: v = which car (-1 none), q = seat (0 drives)
+let fleet=null,HARD=null,asked=0;const seated=(k,q)=>me?.v==k&&me.q==q?me:[...others.values()].find(p=>p.v==k&&p.q==q);
+const hard=(x,z)=>{const i=Math.floor((x+10)*20),j=Math.floor((10-z)*20),n=j*N+i;return i<0||j<0||i>=N||j>=N||(HARD[n>>3]>>(n&7)&1)==1};
+const stand=(x,z)=>free(x,z)&&!fleet.inside(x,z,.03);
+function leave(){if(me.v<0)return;const c=fleet.list[me.v],[x,z]=fleet.door(c,me.q,stand);me.v=-1;me.q=0;Object.assign(me,{x,z,a:c.a,y:high(x,z)});seats()}
+function toCar(k){if(me.v==k)return;if(me.v>=0){toast('Get out of this car first.');return}const c=fleet.list[k],[x,z]=fleet.door(c,0,stand);me.x=x;me.z=z;me.y=high(x,z);me.a=Math.atan2(c.x-x,c.z-z);yaw=me.a+Math.PI;flush()}
+function ride(k){if(ws?.readyState!=1){toast('Not connected yet. Try again in a moment.');return}const t=performance.now();if(t-asked<700)return;asked=t;flush();send({t:'ride',k})}
+function seats(){const on=me.v>=0,dr=on&&me.q==0;$('ped').hidden=!on;$('gas').hidden=$('brk').hidden=$('horn').hidden=!dr;$('say').hidden=dr;$('say').style.bottom=on&&!dr?'calc(84px + var(--b))':'';$('pad').hidden=on&&!dr;gas=brk=0;$('gas').classList.remove('on');$('brk').classList.remove('on');nub(0,0);walk.a=walk.r=undefined}
+function offer(){let t='';if(me.v>=0){if(me.q&&!seated(me.v,0))t='Drive'}else{const c=fleet.near(me.x,me.z);if(c){const n=[0,1,2,3].filter(q=>seated(c.k,q)).length;t=!seated(c.k,0)?'Drive the '+c.I.label.toLowerCase():n<4?'Ride along':'This car is full';offer.k=c.k}}if(me.v>=0)offer.k=me.v;if(t!=offer.t){offer.t=t;$('act').textContent=t;$('act').hidden=!t}}
+$('act').onclick=()=>ride(offer.k);$('out').onclick=()=>{const c=fleet.list[me.v];if(me.q==0&&Math.abs(c.v)>.5){toast('Stop the car first.');return}flush();leave();send({t:'off',x:+me.x.toFixed(3),z:+me.z.toFixed(3)})};
+let gas=0,brk=0;for(const[i,f]of[['gas',v=>gas=v],['brk',v=>brk=v]]){const b=$(i);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);f(1);b.classList.add('on')};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{f(0);b.classList.remove('on')};b.oncontextmenu=e=>e.preventDefault()}
+let AC=null;function horn(k){try{AC??=new(window.AudioContext||webkitAudioContext)();AC.resume();const c=fleet.list[k],d=Math.hypot(c.x-me.x,c.z-me.z),g=AC.createGain(),f=AC.createBiquadFilter(),t=AC.currentTime;f.type='lowpass';f.frequency.value=2200;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16/(1+d*d*.6),t+.02);g.gain.setValueAtTime(.16/(1+d*d*.6),t+.32);g.gain.linearRampToValueAtTime(0,t+.4);
+  for(const h of k?[330,415]:[430,540]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=h;o.connect(f);o.start(t);o.stop(t+.42)}f.connect(g);g.connect(AC.destination)}catch{}}
+$('horn').onclick=()=>{horn(me.v);send({t:'horn'})};
+addEventListener('keydown',e=>{if(!me||e.repeat||e.target.tagName=='INPUT')return;if(e.code=='KeyE'){if(me.v>=0)$('out').click();else if(offer.t)$('act').click()}if(e.code=='KeyH'&&me.v>=0&&!me.q)$('horn').click()});
+function near(id){const p=others.get(id);if(!p)return;if(me.v>=0){toast('Get out of the car first.');return}for(let r=.3;r<1.6;r+=.15)for(let k=0;k<10;k++){const a=k*.63+p.ta,x=p.tx+Math.sin(a)*r,z=p.tz+Math.cos(a)*r;if(stand(x,z)){me.x=x;me.z=z;me.y=high(x,z);me.a=Math.atan2(p.tx-x,p.tz-z);yaw=me.a+Math.PI;return}}}
+function add(d){if(others.has(d.id))remove(others.get(d.id));const p=person(d.n,d.c);Object.assign(p,{x:d.x,z:d.z,a:d.a,tx:d.x,tz:d.z,ta:d.a,m:d.m,v:d.v??-1,q:d.q||0,y:high(d.x,d.z)});others.set(d.id,p)}
 const clear=()=>{others.forEach(remove);others.clear();chips()};
 function connect(){if(ws||stopped||!me)return;const w=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws');
-  w.onopen=()=>{w.send(JSON.stringify({t:'join',n:me.n,c:me.c,x:me.x,z:me.z,a:me.a}))};
+  w.onopen=()=>{leave();w.send(JSON.stringify({t:'join',n:me.n,c:me.c,x:me.x,z:me.z,a:me.a}))};
   w.onmessage=e=>{if(e.data==='q')return;let d;try{d=JSON.parse(e.data)}catch{return}const p=others.get(d.id);
-    if(d.t=='hi'){retry=0;clear();d.all.forEach(add);chips();toast(d.all.length?`${d.all.length==1?'1 person is':d.all.length+' people are'} here. Tap a name to go to them.`:'Invite your friends and they will appear here.',5000)}
+    if(d.t=='hi'){retry=0;me.id=d.id;d.cars?.forEach((c,k)=>fleet.place(k,c.x,c.z,c.a));clear();d.all.forEach(add);chips();if(!stand(me.x,me.z)){const c=fleet.inside(me.x,me.z,.03);if(c)[me.x,me.z]=fleet.door(c,0,stand)}toast(d.all.length?`${d.all.length==1?'1 person is':d.all.length+' people are'} here. Tap a name to go to them, or a car to drive it.`:'Invite your friends. Tap a car above to go and drive it.',6000)}
     else if(d.t=='in'){add(d.p);chips();toast(d.p.n+' joined!')}
     else if(d.t=='bye'&&p){remove(p);others.delete(d.id);chips();toast(p.n+' left')}
+    else if(d.t=='ride'){const q=d.id==me.id?me:p;if(!q)return;if(d.v<0){toast('That car is full.');return}q.v=d.v;q.q=d.q;if(q==me){seats();const c=fleet.list[me.v];c.v=0;yaw=c.a+Math.PI;pit=.3;toast(me.q?'You are riding along.':matchMedia('(pointer:coarse)').matches?'Steer with the left pad. Gas and Brake are on the right. Hold Brake to reverse.':'Arrow keys or WASD drive, H is the horn, E gets out.',6000)}}
+    else if(d.t=='off'&&p){p.v=-1;p.q=0;p.x=p.tx=d.x;p.z=p.tz=d.z;p.y=high(d.x,d.z)}
+    else if(d.t=='car'){if(!(me.v==d.k&&me.q==0)){fleet.target(d.k,d.x,d.z,d.a,now())}}
+    else if(d.t=='horn'&&p&&p.v>=0)horn(p.v);
+    else if(d.t=='s'&&p&&p.v>=0){if(p.q==0)fleet.target(p.v,d.x,d.z,d.a,now())}
     else if(d.t=='s'&&p){p.tx=d.x;p.tz=d.z;p.ta=d.a;p.m=d.m;if(Math.hypot(p.x-d.x,p.z-d.z)>1.5){p.x=d.x;p.z=d.z;p.y=high(d.x,d.z)}}
     else if(d.t=='say'&&p)speak(p,d.k);
     else if(d.t=='full'){stopped=true;toast('24 people are inside, so it is full. Try again in a little while.',0)}};
-  w.onclose=()=>{if(ws!==w)return;ws=null;clear();if(!stopped){if(!document.hidden)toast('Reconnecting…',0);setTimeout(connect,Math.min(8000,600*2**retry++))}};}
+  w.onclose=()=>{if(ws!==w)return;ws=null;leave();clear();if(!stopped){if(!document.hidden)toast('Reconnecting…',0);setTimeout(connect,Math.min(8000,600*2**retry++))}};}
 const send=o=>{if(ws?.readyState==1)ws.send(JSON.stringify(o))};
 setInterval(()=>{if(ws?.readyState==1)ws.send('p')},7000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){retry=0;connect()}});
@@ -126,8 +157,8 @@ let col=+(mem.get('mk-col')??Math.floor(Math.random()*6))%6||0;$('name').value=m
 const cols=['Red','Blue','Yellow','Green','Purple','Pink'].map((n,i)=>{const b=document.createElement('button');b.type='button';b.style.background=COL[i];b.setAttribute('role','radio');b.ariaLabel=n;b.onclick=()=>{col=i;pick()};$('cols').append(b);return b});
 const pick=()=>cols.forEach((b,i)=>b.setAttribute('aria-checked',i==col));pick();
 $('join').onsubmit=e=>{e.preventDefault();if(!G||$('go').disabled||me)return;const n=$('name').value.trim()||'Guest';mem.set('mk-name',n);mem.set('mk-col',col);$('name').blur();
-  me=person(n,col);do{me.x=-3+Math.random()*1.6;me.z=-1.5-.3*Math.sin(me.x*.4)+.15+Math.random()*.25}while(!free(me.x,me.z));me.a=Math.PI/2;me.y=high(me.x,me.z);yaw=me.a+Math.PI;
-  walking=true;O.enabled=false;W.walk(true);size();puffs.forEach(o=>o.visible=false);$('join').hidden=true;for(const i of['pad','say','who','inv'])$(i).hidden=false;$('ttl').style.visibility='hidden';$('ttl').style.width=0;chips();connect()};
+  me=person(n,col);do{me.x=-3+Math.random()*1.6;me.z=-1.5-.3*Math.sin(me.x*.4)+.15+Math.random()*.25}while(!stand(me.x,me.z));me.a=Math.PI/2;me.y=high(me.x,me.z);yaw=me.a+Math.PI;
+  walking=true;O.enabled=false;W.walk(true);size();puffs.forEach(o=>o.visible=false);$('join').hidden=true;for(const i of['pad','say','who','inv'])$(i).hidden=false;seats();$('ttl').style.visibility='hidden';$('ttl').style.width=0;chips();connect()};
 SAY.forEach((s,k)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{speak(me,k);send({t:'say',k})};$('say').append(b)});
 
 // ---------- controls: left pad walks, dragging the view turns, arrow keys or WASD on a computer
@@ -142,30 +173,34 @@ for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>pts.delete(
 cv.addEventListener('wheel',e=>{if(walking){e.preventDefault();zoom=Math.min(4,Math.max(.55,zoom*Math.exp(e.deltaY*.001)))}},{passive:false});
 addEventListener('keydown',e=>{if(e.target.tagName!='INPUT')keys[e.code]=1});addEventListener('keyup',e=>delete keys[e.code]);addEventListener('blur',()=>{for(const k in keys)delete keys[k];nub(0,0)});
 const turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k, eye=new T.Vector3(), tgt=new T.Vector3();
-function walk(d){let x=jx+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0),y=jy+((keys.ArrowDown||keys.KeyS)?1:0)-((keys.ArrowUp||keys.KeyW)?1:0),l=Math.hypot(x,y),mv=l>.12;
+function walk(d){let x=jx+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0),y=jy+((keys.ArrowDown||keys.KeyS)?1:0)-((keys.ArrowUp||keys.KeyW)?1:0),l=Math.hypot(x,y),mv=l>.12;const car=me.v>=0?fleet.list[me.v]:null,ok=fleet.inside(me.x,me.z,.03)?free:stand;
+  if(car){mv=false;const g=Math.max(gas,y<-.35?Math.min(1,-y*1.2):0)-Math.max(brk,y>.45?y:0);if(!me.q){fleet.drive(car,g,Math.max(-1,Math.min(1,x*1.1)),d);if(car.hit)navigator.vibrate?.(40)}
+    if(!pts.size)yaw=turn(yaw,car.a+Math.PI,Math.min(1,d*(Math.abs(car.v)>.05?2.6:0)))}
   if(mv){const s=Math.min(1,l)*.8,dir=yaw+Math.atan2(x,y),vx=Math.sin(dir),vz=Math.cos(dir);me.a=turn(me.a,dir,Math.min(1,d*12));
     const up=Math.max(0,(high(me.x+vx*.1,me.z+vz*.1,me.y)-high(me.x,me.z,me.y))/.1),st=s*d/(1+up),n=Math.ceil(st/.03);
-    for(let i=0;i<n;i++){const ax=me.x+vx*st/n,az=me.z+vz*st/n;if(free(ax,az)){me.x=ax;me.z=az}else if(free(ax,me.z))me.x=ax;else if(free(me.x,az))me.z=az}
+    for(let i=0;i<n;i++){const ax=me.x+vx*st/n,az=me.z+vz*st/n;if(ok(ax,az)){me.x=ax;me.z=az}else if(ok(ax,me.z))me.x=ax;else if(ok(me.x,az))me.z=az}
     if(!pts.size&&y<.3)yaw=turn(yaw,me.a+Math.PI,Math.min(1,d*1.1*Math.min(1,l)))}
-  pose(me,mv,d);me.tag.visible=!!me.say;
-  tgt.set(me.x,me.y+.27,me.z);
+  if(!car)pose(me,mv,d);me.tag.visible=!!me.say;offer();
+  if(car)tgt.set(car.x,car.y+.27,car.z);else tgt.set(me.x,me.y+.27,me.z);const far=car?zoom*1.25:zoom;
   // near a wall look down from higher up; pull in close only if that does not help
   const eave=(X,Z)=>{const u=X+5,v=2.2-Z;return Math.abs(u*.969+v*.247)<1.45&&Math.abs(v*.969-u*.247)<1.2};   // temple roof
   const solid=(X,Y,Z)=>cell(X,Z)==WALL&&Y<(X>5.6?2.5:eave(X,Z)?2:1.2)||eave(X,Z)&&Y>1.02&&Y<1.7;
-  const reach=a=>{const c=Math.cos(a),h=Math.sin(a);for(let q=.1;q<zoom;q+=.05)if(solid(tgt.x+Math.sin(yaw)*c*q,tgt.y+h*q,tgt.z+Math.cos(yaw)*c*q))return Math.max(.2,q-.08);return zoom};
-  let a=pit,r=reach(a);for(let b=pit+.08;r<zoom*.8&&b<1.45;b+=.08){const q=reach(b);if(q>r+.05){r=q;a=b}}
+  const reach=a=>{const c=Math.cos(a),h=Math.sin(a);for(let q=.1;q<far;q+=.05)if(solid(tgt.x+Math.sin(yaw)*c*q,tgt.y+h*q,tgt.z+Math.cos(yaw)*c*q))return Math.max(.2,q-.08);return far};
+  let a=pit,r=reach(a);for(let b=pit+.08;r<far*.8&&b<1.45;b+=.08){const q=reach(b);if(q>r+.05){r=q;a=b}}
   walk.a=walk.a===undefined?a:walk.a+(a-walk.a)*Math.min(1,d*8);r=Math.max(r,.3);const c=Math.cos(walk.a);eye.set(Math.sin(yaw)*c,Math.sin(walk.a),Math.cos(yaw)*c);
   walk.r=walk.r===undefined?r:r<walk.r?r:walk.r+(r-walk.r)*Math.min(1,d*4);cam.position.copy(tgt).addScaledVector(eye,walk.r);
   const g=cell(cam.position.x,cam.position.z);cam.position.y=Math.max(cam.position.y,(g>-32000?g/1000:0)+.1);cam.lookAt(tgt);
-  const now=performance.now(),s=JSON.stringify({t:'s',x:+me.x.toFixed(3),z:+me.z.toFixed(3),a:+me.a.toFixed(2),m:mv?1:0});if((s!=sent&&now-sentAt>100)||now-sentAt>5000){sent=s;sentAt=now;if(ws?.readyState==1)ws.send(s)}}
+  if(!(car&&me.q))flush(mv,1)}
+function flush(mv,lazy){const now=performance.now(),o=me.v>=0?fleet.list[me.v]:me,s=JSON.stringify({t:'s',x:+o.x.toFixed(3),z:+o.z.toFixed(3),a:+o.a.toFixed(3),m:mv?1:0});if(!lazy||(s!=sent&&now-sentAt>100)||now-sentAt>5000){sent=s;sentAt=now;if(ws?.readyState==1)ws.send(s)}}
 
 // ---------- load
 // falling water: streaks that run down
 function falls(m){m.color.setRGB(.50,.58,.62);m.roughness=.35;m.onBeforeCompile=s=>{s.uniforms.uN=W.U.uN;s.uniforms.uT=W.U.uT;s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvP=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader='uniform sampler2D uN;uniform float uT;varying vec3 vP;\n'+s.fragmentShader.replace('#include <color_fragment>','float f=texture2D(uN,vec2(vP.x*1.7,vP.y*.22+uT*.32)).r*.6+texture2D(uN,vec2(vP.x*4.1,vP.y*.5+uT*.6)).r*.4;diffuseColor.rgb*=mix(vec3(.30,.42,.42),vec3(1.25),smoothstep(.32,.68,f));')};m.customProgramCacheKey=()=>'fall'}
 async function bytes(u,cb){let r;for(let k=0;;k++){r=await fetch(u).catch(()=>null);if(r?.ok)break;if(k>6)throw Error(u);await new Promise(f=>setTimeout(f,1500))}const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;cb?.(n)}return new Blob(a)}
-let mix,dur=0;const small=[],puffs=[],shy=[],cars=[],cp=new T.Vector3();
-(async()=>{const un=b=>new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),[gz,gr,pz]=await Promise.all([bytes('/kerala.glb.gz?v=5',n=>$('go').textContent=`Loading… ${Math.min(99,Math.round(n/16774))}%`),bytes('/ground.bin?v=5'),bytes('/person.glb.gz?v=5')]);G=new Int16Array(await gr.arrayBuffer());
+let mix,dur=0;const small=[],puffs=[],shy=[],cars=[],traffic=[],cp=new T.Vector3();
+const HOME=[[-1.6,-.32,3.14],[-.25,-.36,3.14]];
+(async()=>{const un=b=>new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),[gz,gr,pz,cz,hz]=await Promise.all([bytes('/kerala.glb.gz?v=6',n=>$('go').textContent=`Loading… ${Math.min(99,Math.round(n/16774))}%`),bytes('/ground.bin?v=6'),bytes('/person.glb.gz?v=6'),bytes('/cars.glb.gz?v=6'),bytes('/solid.bin?v=6')]);HARD=new Uint8Array(await hz.arrayBuffer());G=new Int16Array(await gr.arrayBuffer());
   const L=new GLTFLoader(),g=await L.parseAsync(await un(gz),'');human=(await L.parseAsync(await un(pz),'')).scene;W=make(R,S,cam,G);W.walk(false);
   const root=g.scene,clip=g.animations[0],moving=new Set((clip?.tracks||[]).map(t=>t.name.split('.')[0]));root.updateMatrixWorld(true);const sets=new Map(),seen=new Set(),moved=new Map();
   root.traverse(o=>{if(!o.isMesh)return;let mv=false;for(let p=o;p;p=p.parent)if(moving.has(p.name)||moving.has(p.uuid))mv=true;
@@ -173,23 +208,25 @@ let mix,dur=0;const small=[],puffs=[],shy=[],cars=[],cp=new T.Vector3();
     if(nm=='water'||nm=='cloud'){o.visible=nm=='cloud';puffs.push(o);if(nm=='cloud')o.layers.set(1);return}
     if(mv){m=o.material=moved.get(m)||moved.set(m,m.clone()).get(m)}   // moving things keep their texture in place
     if(!seen.has(m)){seen.add(m);const e={win:1.1,lamp:5,headl:5}[nm];if(e){m.emissive=new T.Color(nm=='headl'?'#ffe6b0':'#ff9a3c');m.userData.g=e;glow.push(m)}else m.emissive?.set(0);
-      if(nm=='fall'){falls(m)}else W.dress(m,mv)}if(mv)shy.push(o);if(mv&&/^(bus|auto|a2)/.test(o.name||'')||mv&&/^(bus|auto|a2)/.test(o.parent?.name||''))cars.push(o);
+      if(nm=='fall'){falls(m)}else W.dress(m,mv)}if(mv)shy.push(o);if(mv&&/^(bus|auto|a2)/.test(o.name||'')||mv&&/^(bus|auto|a2)/.test(o.parent?.name||'')){cars.push(o);const r=/^(bus|auto|a2)/.test(o.name||'')&&!/^(bus|auto|a2)/.test(o.parent?.name||'')?o:o.parent;if(!traffic.includes(r))traffic.push(r)}
     o.receiveShadow=true;o.castShadow=true;if(['blade','f1','f2','f3','win','lamp'].includes(nm))o.layers.set(1);
     if(!mv){const k=o.geometry.uuid+m.uuid;sets.has(k)?sets.get(k).push(o):sets.set(k,[o])}});
   // repeated plants are drawn as instances, in 5 m tiles so that what is behind you costs nothing
   for(const a of sets.values())if(a.length>3){const tiles=new Map();for(const o of a){const e=o.matrixWorld.elements,k=Math.floor(e[12]/5)+','+Math.floor(e[14]/5);tiles.has(k)?tiles.get(k).push(o):tiles.set(k,[o])}
     for(const b of tiles.values()){const n=new T.InstancedMesh(b[0].geometry,b[0].material,b.length);b.forEach((o,i)=>{n.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});n.layers.mask=b[0].layers.mask;n.castShadow=a.length<300;n.receiveShadow=true;n.computeBoundingSphere();S.add(n);if(['blade','f1','f2','f3'].includes(n.material.name))small.push(n)}}
   S.add(root);if(clip&&!calm){mix=new T.AnimationMixer(root);mix.clipAction(clip).play();dur=clip.duration}
-  W.shade([...puffs,...shy,...small]);size();mode();$('go').disabled=false;$('go').textContent='Start walking';window.ready=true;
+  const cp3=new T.Vector3();fleet=new Fleet(T,(await L.parseAsync(await un(cz),'')).scene,m=>W.dress(m,true),S,HS,{cell,high,hard,road:(x,z)=>Math.abs(-z-1.5-.3*Math.sin(x*.4))<.62,edge:(x,z)=>Math.abs(-z-1.5-.3*Math.sin(x*.4))<1.05,extra:()=>traffic.map(o=>{o.getWorldPosition(cp3);return[cp3.x,cp3.z,.13]})});HOME.forEach((h,k)=>fleet.place(k,...h));
+  W.shade([...fleet.list.map(c=>c.g),...puffs,...shy,...small]);size();mode();$('go').disabled=false;$('go').textContent='Start walking';window.ready=true;
 })().catch(e=>{console.error(e);$('go').textContent='Could not load. Reopen the page.'});
 document.fonts?.ready.then(()=>{if(me)label(me);others.forEach(label)});
 const ck=new T.Clock();let slow=0,fr=0;
 R.setAnimationLoop(()=>{const raw=ck.getDelta(),d=Math.min(raw,.1);
   if(mix){const t=Date.now()/1000%(dur*2);mix.setTime(Math.max(0,Math.min(dur-.001,t<dur?t:2*dur-t)))}   // clock time, so everyone sees the boats in the same place
   if(walking){walk(d);for(const n of small)n.visible=n.boundingSphere.center.distanceTo(cam.position)<9;for(const c of cars)c.visible=c.getWorldPosition(cp).distanceTo(cam.position)>.8}else O.update();
-  others.forEach(p=>{const k=Math.min(1,d*9),far=Math.hypot(p.tx-p.x,p.tz-p.z);p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.a=turn(p.a,p.ta,k);pose(p,p.m||far>.03,d)});
+  if(fleet){const mine=me&&me.v>=0&&!me.q?fleet.list[me.v]:null;fleet.tick(d,mine,time,now(),[0,1].map(k=>me&&seated(k,0)),high);W.cars(fleet.list);if(me?.v>=0)sit(me,d)}
+  others.forEach(p=>{if(p.v>=0){sit(p,d);return}const k=Math.min(1,d*9),far=Math.hypot(p.tx-p.x,p.tz-p.z);p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.a=turn(p.a,p.ta,k);pose(p,p.m||far>.03,d)});
   if(window.ready&&raw<.5){slow+=raw;if(++fr==45){if(!Q&&slow/45>.034){if(qual)qual--;else if(ratio>.8){ratio*=.8;R.setPixelRatio(ratio);size()}}slow=fr=0}}
   if(W){W.frame(now(),walking?me:null,qual);R.render(S,cam)}});
 function now(){return performance.now()/1000}
-window.dbg=()=>({qual,view:(a,b)=>{cam.position.set(...a);O.target.set(...b);O.autoRotate=false},me:me&&[me.x,me.z,me.y],others:[...others.values()].map(p=>[p.n,p.x,p.z,p.say]),calls:R.info.render.calls,tris:R.info.render.triangles,free,set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;pit=p??pit}});
+window.dbg=()=>({ps:[...others.values()].map(p=>({n:p.n,v:p.v,q:p.q,x:p.x,z:p.z})),ride:seats,look:(y,p)=>{yaw=y;pit=p;pts.set(-1,[0,0])},S,fleet,G,meo:me,time,qual,view:(a,b)=>{cam.position.set(...a);O.target.set(...b);O.autoRotate=false},me:me&&[me.x,me.z,me.y],others:[...others.values()].map(p=>[p.n,p.x,p.z,p.say]),calls:R.info.render.calls,tris:R.info.render.triangles,free,set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;pit=p??pit}});
 </script></body></html>

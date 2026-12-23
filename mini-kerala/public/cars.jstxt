@@ -1,0 +1,64 @@
+// The two cars: how they look, how they move, how people sit in them. Sizes in metres; the world shrinks them by `scale`.
+export const INFO=[
+  {name:'tiida',label:'Red car',dot:'#b01722',plate:'KERALA 1',r:.311,ax:1.30,wx:.755,st:[.36,.93,.515],seats:[[.36,.075],[-.36,.075],[.36,-.80],[-.36,-.80]],floor:.30,nose:2.175,tail:-2.03,hw:.86,beam:.70,fp:[.48,2.213],bp:[.80,-1.962,.3]},
+  {name:'xtrail',label:'Silver car',dot:'#9fa5a8',plate:'KERALA 2',r:.343,ax:1.3125,wx:.765,st:[.38,1.04,.4575],seats:[[.38,.03],[-.38,.03],[.38,-.89],[-.38,-.89]],floor:.42,nose:2.2275,tail:-2.2825,hw:.90,beam:.85,fp:[.56,2.264],bp:[.86,-2.19,.12]}];
+export const CARS=INFO.length;
+
+export function garage(T,src,dress,S,scale){
+  const cloth=new T.MeshStandardMaterial({color:'#1b1a18',roughness:.95,side:T.BackSide}),mats=new Map();
+  // colour, roughness and metal are stored per vertex, so a whole car is a handful of draws
+  const paint=m=>{dress(m);const f=m.onBeforeCompile,k=m.customProgramCacheKey?.()||'';m.onBeforeCompile=s=>{f?.call(m,s);s.vertexShader='varying vec2 vRM;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRM=uv;');
+    s.fragmentShader='varying vec2 vRM;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vRM.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vRM.y;')};m.customProgramCacheKey=()=>k+'car';return m};
+  const blob=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');g.filter='blur(7px)';g.fillStyle='#000';g.fillRect(12,14,40,100);const t=new T.CanvasTexture(c);return new T.MeshBasicMaterial({map:t,transparent:true,opacity:.62,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})})();
+  const beamT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');for(const x of[46,82]){const q=g.createRadialGradient(x,104,2,x,74,62);q.addColorStop(0,'rgba(255,238,200,.75)');q.addColorStop(.4,'rgba(255,230,185,.35)');q.addColorStop(1,'rgba(255,220,170,0)');g.globalCompositeOperation='lighter';g.fillStyle=q;g.fillRect(0,0,128,128)}const q=g.createLinearGradient(0,128,0,88);q.addColorStop(0,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-out';g.fillStyle=q;g.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
+  return INFO.map(I=>{const g=new T.Group(),body=src.getObjectByName(I.name),own={};g.rotation.order='YXZ';g.scale.setScalar(scale);
+    const fit=(o,wheel)=>{o.traverse(e=>{if(!e.isMesh)return;const n=e.material.name;e.receiveShadow=true;e.castShadow=n!='c_glass';
+      if(n=='c_head'||n=='c_tail'){const m=own[n]||(own[n]=paint(e.material.clone()));m.emissive=new T.Color(n=='c_head'?'#ffe9c0':'#ff1208');m.emissiveIntensity=0;e.material=m;e.castShadow=false}
+      else{if(!mats.has(n)){const m=paint(e.material);if(n=='c_glass'){m.transparent=true;m.opacity=.55;m.depthWrite=false}mats.set(n,m)}e.material=mats.get(n)}
+      e.userData.skin=!wheel&&n=='c_all'});return o};
+    g.add(fit(body));const add=[];body.traverse(e=>{if(e.userData.skin)add.push(e)});for(const e of add){const k=new T.Mesh(e.geometry,cloth);k.layers.set(1);e.parent.add(k)}
+    const turn=[],spin=[];for(const z of[1,-1])for(const x of[1,-1]){const a=new T.Group(),w=fit(src.getObjectByName(I.name+'_wheel').clone(),1),s=new T.Group();a.position.set(x*I.wx,I.r,z*I.ax);if(x<0)w.rotation.y=Math.PI;s.add(w);a.add(s);g.add(a);spin.push(s);if(z>0)turn.push(a)}
+    const sw=new T.Group(),sr=fit(src.getObjectByName(I.name+'_steer'),1);sw.position.set(...I.st);sw.rotation.x=.42;sw.add(sr);g.add(sw);
+    const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.fillStyle='#e9e8e0';q.fillRect(0,0,512,128);q.strokeStyle='#111';q.lineWidth=7;q.strokeRect(7,7,498,114);q.fillStyle='#111';q.font='700 82px "Arial Narrow",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(I.plate,256,70,460);
+    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const pm=new T.MeshStandardMaterial({map:t,roughness:.5}),pg=new T.PlaneGeometry(.44,.105);
+    const f=new T.Mesh(pg,pm),b=new T.Mesh(pg,pm);f.position.set(0,...I.fp);b.position.set(0,I.bp[0],I.bp[1]-.022);b.rotation.set(-I.bp[2],Math.PI,0,'YXZ');g.add(f,b);
+    const sh=new T.Mesh(new T.PlaneGeometry(2.7,5.6),blob);sh.rotation.x=-Math.PI/2;sh.position.y=.05;sh.layers.set(1);sh.renderOrder=1;g.add(sh);S.add(g);
+    const bg=new T.PlaneGeometry(1,1,6,8),beam=new T.Mesh(bg,new T.MeshBasicMaterial({map:beamT,transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false,fog:false}));beam.frustumCulled=false;beam.visible=false;beam.layers.set(1);S.add(beam);
+    return{I,g,own,beam,spin,steer(a){for(const w of turn)w.rotation.y=a;sr.rotation.y=-a*2.4}}})}
+
+const lim=(v,a,b)=>Math.min(b,Math.max(a,v)), ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// cell(x,z): ground mark, high(x,z,old): ground height, hard(x,z): something a car cannot pass, extra(): moving things [x,z,r]
+export class Fleet{
+  constructor(T,src,dress,S,scale,world){this.s=scale;this.w=world;this.list=garage(T,src,dress,S,scale).map((c,k)=>Object.assign(c,{k,x:0,z:0,a:0,tx:0,tz:0,ta:0,vx:0,vz:0,at:0,v:0,st:0,y:.4,pi:0,ro:0,lit:0,brake:false,L:c.I.ax*2*scale}))}
+  place(k,x,z,a){const c=this.list[k];Object.assign(c,{x,z,a,tx:x,tz:z,ta:a,vx:0,vz:0,v:0,st:0});c.y=this.w.high(x,z,.4);c.fresh=true}
+  target(k,x,z,a,now){const c=this.list[k],d=now-c.at;c.vx=d<.6&&d>.02?(x-c.tx)/d:0;c.vz=d<.6&&d>.02?(z-c.tz)/d:0;c.tx=x;c.tz=z;c.ta=a;c.at=now;if(Math.hypot(x-c.x,z-c.z)>1.5)this.place(k,x,z,a)}
+  inside(x,z,m=0,skip=null){for(const c of this.list){if(c===skip)continue;const dx=x-c.x,dz=z-c.z,f=dx*Math.sin(c.a)+dz*Math.cos(c.a),l=dx*Math.cos(c.a)-dz*Math.sin(c.a);if(f<c.I.nose*this.s+m&&f>c.I.tail*this.s-m&&Math.abs(l)<c.I.hw*this.s+m)return c}return null}
+  // how much of the car would stand in a wall, in water, on a step or in another car
+  bad(c,x,z,a){const s=this.s,S=Math.sin(a),C=Math.cos(a),h=c.I.hw*s,w=this.w,hs=[];let n=0;
+    for(let i=0;i<=6;i++){const f=(c.I.tail+(c.I.nose-c.I.tail)*i/6)*s;for(const l of i%6?[-h,h]:[-h*.8,0,h*.8]){const X=x+S*f+C*l,Z=z+C*f-S*l;if(w.cell(X,Z)<=-32000||w.hard(X,Z)||this.inside(X,Z,0,c))n++;hs.push([f,w.high(X,Z,c.y),w.edge(X,Z)])}}
+    const A=hs.slice(0,3).reduce((q,e)=>q+e[1],0)/3,B=hs.slice(-3).reduce((q,e)=>q+e[1],0)/3,f0=hs[0][0],f1=hs.at(-1)[0];for(const[f,y,e]of hs)if(!e&&Math.abs(y-(A+(B-A)*(f-f0)/(f1-f0)))>.085)n++;if(Math.abs(B-A)/(f1-f0)>.55)n+=2;
+    for(const[X,Z,r]of w.extra())for(const f of[-.2,0,.2])if(Math.hypot(X-x-S*f,Z-z-C*f)<r+h)n++;
+    for(const o of this.list)if(o!==c)for(const f of[o.I.nose*s,o.I.tail*s])for(const l of[-o.I.hw*s,o.I.hw*s]){const dx=o.x+Math.sin(o.a)*f+Math.cos(o.a)*l-x,dz=o.z+Math.cos(o.a)*f-Math.sin(o.a)*l-z,F=dx*S+dz*C,Q=dx*C-dz*S;if(F<c.I.nose*s&&F>c.I.tail*s&&Math.abs(Q)<h)n++}
+    return n}
+  // gas -1..1 (negative brakes, then reverses), turn -1 left .. 1 right
+  drive(c,gas,turn,d){const road=this.w.road(c.x,c.z),top=road?2.9:1.5;let v=c.v;c.brake=gas<-.1&&v>.05;
+    if(gas>.05)v+=(v<0?5:1.9*(1-Math.max(0,v)/top))*gas*d;else if(gas<-.05)v+=(v>0?5:1.6*(1+v/.95))*gas*d;else v-=Math.sign(v)*Math.min(Math.abs(v),.9*d);
+    if(v>top)v=Math.max(top,v-3*d);c.v=v=lim(v,-.95,2.9);const want=-turn*.62/(1+Math.abs(v)*.6);c.st+=(want-c.st)*Math.min(1,d*7);
+    const n=Math.max(1,Math.ceil(Math.abs(v)*d/.03)),t=d/n,H=c.L/2;c.hit=false;
+    for(let i=0;i<n;i++){const now=this.bad(c,c.x,c.z,c.a),go=k=>{const a=c.a+k*c.v/c.L*Math.tan(c.st)*t,x=c.x-Math.sin(c.a)*H+Math.sin(c.a)*c.v*t+Math.sin(a)*H,z=c.z-Math.cos(c.a)*H+Math.cos(c.a)*c.v*t+Math.cos(a)*H;if(this.bad(c,x,z,a)>now)return false;c.x=x;c.z=z;c.a=ang(a);return true};
+      if(Math.abs(c.v)<.002)break;if(go(1)||go(0)&&(c.v*=.97,1)||go(-.5)&&(c.v*=.9,1))continue;c.hit=Math.abs(c.v)>.8;c.v*=-.18;break}
+    c.tx=c.x;c.tz=c.z;c.ta=c.a}
+  // every frame: glide towards what the driver sent, stand on the ground, roll the wheels
+  tick(d,mine,time,now,drivers,high){for(const c of this.list){const s=this.s,ox=c.x,oz=c.z,oa=c.a;
+      if(c!==mine){const g=Math.min(.22,Math.max(0,now-c.at)),k=Math.min(1,d*9);c.x+=(c.tx+c.vx*g-c.x)*k;c.z+=(c.tz+c.vz*g-c.z)*k;c.a=ang(c.a+ang(c.ta-c.a)*k);if(now-c.at>.35)c.vx=c.vz=0;
+        const m=((c.x-ox)*Math.sin(c.a)+(c.z-oz)*Math.cos(c.a)),v=m/Math.max(d,.001);c.brake=v<c.v-.012*60*d&&v>.1;c.v+=(v-c.v)*Math.min(1,d*8);const q=Math.abs(m)>.002?lim(Math.atan(c.L*ang(c.a-oa)/m),-.6,.6):c.st;c.st+=(q-c.st)*Math.min(1,d*5)}
+      const S=Math.sin(c.a),C=Math.cos(c.a),F=c.I.ax*s,W=c.I.wx*s,h=(f,l)=>high(c.x+S*f+C*l,c.z+C*f-S*l,c.y),a=h(F,W),b=h(F,-W),e=h(-F,W),f=h(-F,-W),k=c.fresh?1:Math.min(1,d*12);c.fresh=false;
+      c.y+=((a+b+e+f)/4-c.y)*k;c.pi+=(-Math.atan2((a+b-e-f)/2,2*F)-c.pi)*k;c.ro+=(Math.atan2((a+e-b-f)/2,2*W)-c.ro)*k;c.g.position.set(c.x,c.y,c.z);c.g.rotation.set(c.pi,c.a,c.ro);c.g.updateMatrixWorld();
+      c.steer(c.st);for(const w of c.spin)w.rotation.x+=c.v*d/(c.I.r*s);
+      const on=time>0&&drivers[c.k];c.own.c_head.emissiveIntensity=on?4:0;c.own.c_tail.emissiveIntensity=(on?.8:.05)+(drivers[c.k]&&c.brake?2.6:0);c.beam.visible=!!on;
+      if(on){const p=c.beam.geometry.attributes.position,uv=c.beam.geometry.attributes.uv;for(let i=0;i<p.count;i++){const f=(c.I.nose-.1)*s+uv.getY(i)*1.9,l=(.5-uv.getX(i))*(.5+uv.getY(i)*1.3),X=c.x+S*f+C*l,Z=c.z+C*f-S*l;p.setXYZ(i,X,high(X,Z,c.y)+.018,Z)}p.needsUpdate=true;c.beam.material.opacity=time==2?.5:.22}}}
+  near(x,z,r=.62){let b=null,m=r;for(const c of this.list){const d=Math.hypot(x-c.x,z-c.z);if(d<m){m=d;b=c}}return b}
+  // a free spot to stand beside the car, the seat's own side first
+  door(c,q,free){const l=q%2?-1:1;for(const[f,o]of[[.05,l],[-.1,l],[.05,-l],[-.1,-l]])for(const w of[.27,.33,.4]){const x=c.x+Math.sin(c.a)*f+Math.cos(c.a)*o*w,z=c.z+Math.cos(c.a)*f-Math.sin(c.a)*o*w;if(free(x,z))return[x,z]}
+    for(let r=.3;r<2.5;r+=.1)for(let k=0;k<12;k++){const x=c.x+Math.sin(k*.524)*r,z=c.z+Math.cos(k*.524)*r;if(free(x,z))return[x,z]}return[c.x,c.z]}
+}
