@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ml"><head><meta charset="utf-8"><title>മിനി കേരളം: ഒരുമിച്ച് നടക്കാം</title>
-<meta name="description" content="കൂട്ടുകാരോടൊപ്പം നടക്കാവുന്ന 3D മിനി കേരളം">
-<meta property="og:title" content="മിനി കേരളം"><meta property="og:description" content="വരൂ, നമുക്ക് ഒരുമിച്ച് മിനി കേരളത്തിലൂടെ നടക്കാം!">
+<html lang="en"><head><meta charset="utf-8"><title>Mini Kerala: walk together</title>
+<meta name="description" content="A 3D Mini Kerala you can walk through with friends">
+<meta property="og:title" content="Mini Kerala"><meta property="og:description" content="Come, let us walk through Mini Kerala together!">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&display=swap">
 <style>
@@ -33,14 +33,14 @@ input[type=text]{width:100%;font:inherit;font-size:18px;height:48px;padding:0 14
 </style>
 <script type="importmap">{"imports":{"three":"/three/three.module.min.js","three/addons/":"/three/"}}</script>
 </head><body>
-<canvas id="c" aria-label="മിനി കേരളം 3D ലോകം"></canvas>
-<header><h1 id="ttl">മിനി കേരളം</h1><button id="inv" hidden>Invite friends</button><button id="dn">Evening</button></header>
-<div id="who" hidden aria-label="ഇവിടെയുള്ളവർ"></div>
+<canvas id="c" aria-label="Mini Kerala 3D world"></canvas>
+<header><h1 id="ttl">Mini Kerala</h1><button id="inv" hidden>Invite friends</button><button id="dn">Evening</button></header>
+<div id="who" hidden aria-label="People here"></div>
 <div id="msg" role="status"><span></span></div>
 <form id="join">
-  <p>പേരെഴുതി അകത്തു കയറൂ. ഈ ലിങ്ക് തുറക്കുന്ന കൂട്ടുകാരെ ഉള്ളിൽ കാണാം.</p>
-  <label>നിങ്ങളുടെ പേര്<input id="name" type="text" maxlength="14" autocomplete="nickname" placeholder="ഉദാ: ഉണ്ണി"></label>
-  <div id="cols" role="radiogroup" aria-label="കുപ്പായത്തിന്റെ നിറം"></div>
+  <p>Enter your name and step inside. Friends who open this link will be in there with you.</p>
+  <label>Your name<input id="name" type="text" maxlength="14" autocomplete="nickname" placeholder="e.g. Unni"></label>
+  <div id="cols" role="radiogroup" aria-label="Shirt colour"></div>
   <button id="go" disabled>Loading…</button>
 </form>
 <div id="pad" hidden><div id="nub"></div></div>
@@ -107,25 +107,25 @@ const clear=()=>{others.forEach(remove);others.clear();chips()};
 function connect(){if(ws||stopped||!me)return;const w=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws');
   w.onopen=()=>{w.send(JSON.stringify({t:'join',n:me.n,c:me.c,x:me.x,z:me.z,a:me.a}))};
   w.onmessage=e=>{if(e.data==='q')return;let d;try{d=JSON.parse(e.data)}catch{return}const p=others.get(d.id);
-    if(d.t=='hi'){retry=0;clear();d.all.forEach(add);chips();toast(d.all.length?`${d.all.length} പേർ ഇവിടെയുണ്ട്. പേരിൽ തൊട്ടാൽ അടുത്തെത്താം.`:'കൂട്ടുകാരെ വിളിക്കൂ, അവർ ഇവിടെ വരും.',5000)}
-    else if(d.t=='in'){add(d.p);chips();toast(d.p.n+' വന്നു!')}
-    else if(d.t=='bye'&&p){remove(p);others.delete(d.id);chips();toast(p.n+' പോയി')}
+    if(d.t=='hi'){retry=0;clear();d.all.forEach(add);chips();toast(d.all.length?`${d.all.length==1?'1 person is':d.all.length+' people are'} here. Tap a name to go to them.`:'Invite your friends and they will appear here.',5000)}
+    else if(d.t=='in'){add(d.p);chips();toast(d.p.n+' joined!')}
+    else if(d.t=='bye'&&p){remove(p);others.delete(d.id);chips();toast(p.n+' left')}
     else if(d.t=='s'&&p){p.tx=d.x;p.tz=d.z;p.ta=d.a;p.m=d.m;if(Math.hypot(p.x-d.x,p.z-d.z)>1.5){p.x=d.x;p.z=d.z;p.y=high(d.x,d.z)}}
     else if(d.t=='say'&&p)speak(p,d.k);
-    else if(d.t=='full'){stopped=true;toast('ഇപ്പോൾ 24 പേർ ഉള്ളിലുണ്ട്. കുറച്ചു കഴിഞ്ഞ് വീണ്ടും തുറന്നുനോക്കൂ.',0)}};
-  w.onclose=()=>{if(ws!==w)return;ws=null;clear();if(!stopped){if(!document.hidden)toast('വീണ്ടും ബന്ധിപ്പിക്കുന്നു…',0);setTimeout(connect,Math.min(8000,600*2**retry++))}};}
+    else if(d.t=='full'){stopped=true;toast('24 people are inside, so it is full. Try again in a little while.',0)}};
+  w.onclose=()=>{if(ws!==w)return;ws=null;clear();if(!stopped){if(!document.hidden)toast('Reconnecting…',0);setTimeout(connect,Math.min(8000,600*2**retry++))}};}
 const send=o=>{if(ws?.readyState==1)ws.send(JSON.stringify(o))};
 setInterval(()=>{if(ws?.readyState==1)ws.send('p')},7000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){retry=0;connect()}});
-async function invite(){const u=location.origin+'/';try{if(navigator.share)return await navigator.share({title:'മിനി കേരളം',text:'വരൂ, നമുക്ക് ഒരുമിച്ച് മിനി കേരളത്തിലൂടെ നടക്കാം!',url:u})}catch(e){if(e.name=='AbortError')return}
-  try{await navigator.clipboard.writeText(u);toast('ലിങ്ക് കോപ്പി ചെയ്തു. കൂട്ടുകാർക്ക് അയയ്ക്കൂ.')}catch{toast(u,9000)}}
+async function invite(){const u=location.origin+'/';try{if(navigator.share)return await navigator.share({title:'Mini Kerala',text:'Come, let us walk through Mini Kerala together!',url:u})}catch(e){if(e.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(u);toast('Link copied. Send it to your friends.')}catch{toast(u,9000)}}
 $('inv').onclick=invite;
 
 // ---------- join form
 let col=+(mem.get('mk-col')??Math.floor(Math.random()*6))%6||0;$('name').value=mem.get('mk-name')||'';
 const cols=['Red','Blue','Yellow','Green','Purple','Pink'].map((n,i)=>{const b=document.createElement('button');b.type='button';b.style.background=COL[i];b.setAttribute('role','radio');b.ariaLabel=n;b.onclick=()=>{col=i;pick()};$('cols').append(b);return b});
 const pick=()=>cols.forEach((b,i)=>b.setAttribute('aria-checked',i==col));pick();
-$('join').onsubmit=e=>{e.preventDefault();if(!G||$('go').disabled||me)return;const n=$('name').value.trim()||'അതിഥി';mem.set('mk-name',n);mem.set('mk-col',col);$('name').blur();
+$('join').onsubmit=e=>{e.preventDefault();if(!G||$('go').disabled||me)return;const n=$('name').value.trim()||'Guest';mem.set('mk-name',n);mem.set('mk-col',col);$('name').blur();
   me=person(n,col);do{me.x=-3+Math.random()*1.6;me.z=-1.5-.3*Math.sin(me.x*.4)+.15+Math.random()*.25}while(!free(me.x,me.z));me.a=Math.PI/2;me.y=high(me.x,me.z);yaw=me.a+Math.PI;
   walking=true;O.enabled=false;W.walk(true);size();puffs.forEach(o=>o.visible=false);$('join').hidden=true;for(const i of['pad','say','who','inv'])$(i).hidden=false;$('ttl').style.visibility='hidden';$('ttl').style.width=0;chips();connect()};
 SAY.forEach((s,k)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{speak(me,k);send({t:'say',k})};$('say').append(b)});

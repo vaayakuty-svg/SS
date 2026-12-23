@@ -77,7 +77,7 @@ export class World extends DurableObject {
     let p = ws.deserializeAttachment();
     if (d.t === 'join' && !p) {
       const n = String(d.n ?? '').replace(/[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]/gu, '').trim();
-      p = { id: crypto.randomUUID().slice(0, 8), n: [...n].slice(0, 14).join('') || 'അതിഥി', c: num(Math.trunc(d.c), 0, COLORS - 1), x: num(d.x, -10, 10), z: num(d.z, -10, 10), a: num(d.a, -7, 7), m: 0, at: Date.now() };
+      p = { id: crypto.randomUUID().slice(0, 8), n: [...n].slice(0, 14).join('') || 'Guest', c: num(Math.trunc(d.c), 0, COLORS - 1), x: num(d.x, -10, 10), z: num(d.z, -10, 10), a: num(d.a, -7, 7), m: 0, at: Date.now() };
       const others = this.ctx.getWebSockets().map(w => w !== ws && w.deserializeAttachment()).filter(q => q?.n).map(pub);
       ws.serializeAttachment(p);
       ws.send(JSON.stringify({ t: 'hi', id: p.id, all: others }));
