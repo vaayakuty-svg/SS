@@ -5,13 +5,15 @@ import ground from '../public/ground.bin';
 import three from '../public/three/three.module.jstxt';
 import orbit from '../public/three/controls/OrbitControls.jstxt';
 import gltf from '../public/three/loaders/GLTFLoader.jstxt';
-import room from '../public/three/environments/RoomEnvironment.jstxt';
+import person from '../public/person.glb.gz';
+import world from '../public/world.jstxt';
 import buf from '../public/three/utils/BufferGeometryUtils.jstxt';
 const JS = 'text/javascript; charset=utf-8', BIN = 'application/octet-stream';
+const VERSION = '5';   // raise together with ?v= in index.html whenever a file changes
 const FILES = {
   '/': [page, 'text/html; charset=utf-8'], '/kerala.glb.gz': [model, BIN], '/ground.bin': [ground, BIN],
   '/three/three.module.min.js': [three, JS], '/three/controls/OrbitControls.js': [orbit, JS], '/three/loaders/GLTFLoader.js': [gltf, JS],
-  '/three/environments/RoomEnvironment.js': [room, JS], '/three/utils/BufferGeometryUtils.js': [buf, JS],
+  '/person.glb.gz': [person, BIN], '/world.js': [world, JS], '/three/utils/BufferGeometryUtils.js': [buf, JS],
 };
 const MAX = 24, STALE = 20000, PHRASES = 4, COLORS = 6;
 
@@ -21,6 +23,8 @@ export default {
     if (u.pathname !== '/ws') {
       const f = FILES[u.pathname];
       if (!f || (req.method !== 'GET' && req.method !== 'HEAD')) return new Response('not found', { status: 404 });
+      const v = u.searchParams.get('v');
+      if (v && v !== VERSION) return new Response('other version', { status: 409, headers: { 'cache-control': 'no-store' } });
       return new Response(req.method === 'HEAD' ? null : f[0], { headers: { 'content-type': f[1], 'x-content-type-options': 'nosniff', 'cache-control': u.pathname === '/' ? 'no-cache' : 'public, max-age=86400' } });
     }
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });

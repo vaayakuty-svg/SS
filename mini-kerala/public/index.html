@@ -49,7 +49,7 @@ input[type=text]{width:100%;font:inherit;font-size:18px;height:48px;padding:0 14
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {make} from '/world.js?v=5';
 const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COL=['#d3222a','#1f6fd1','#f2a91b','#1d9a57','#8a3fc0','#e8579a'], SAY=['ഹായ്!','ഇങ്ങോട്ട് വാ!','അടിപൊളി!','പോകാം!'];
 const mem={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -57,19 +57,15 @@ let toastT;const toast=(s,ms=3500)=>{$('msg').firstChild.textContent=s;clearTime
 
 // ---------- scene
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});let ratio=Math.min(devicePixelRatio,1.75);R.setPixelRatio(ratio);
-R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
+R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
 const S=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.5,200),O=new OrbitControls(cam,R.domElement);
-S.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
 Object.assign(O,{enableDamping:true,maxPolarAngle:1.5,minDistance:3,maxDistance:75,autoRotate:!calm,autoRotateSpeed:.7});O.target.set(0,innerHeight>innerWidth?-4:.4,0);
-const sun=new T.DirectionalLight('#fff',3);sun.position.set(-11,20,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;
-Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:50});S.add(sun);
 const lamps=[[-5,1.7,3.9,16],[-3.5,1.6,6.1,12],[6.3,1.4,2.7,11],[1.6,1.6,-1.5,10],[2.2,1.2,3.6,8]].map(([x,y,z,e])=>{const l=new T.PointLight('#ff9d45',0,7,1.6);l.position.set(x,y,z);l.userData.e=e;S.add(l);return l});
-const glow=[];let night=false,walking=false;
-function mode(){document.documentElement.classList.toggle('night',night);$('dn').textContent=night?'പകൽ':'രാത്രി';
-  S.background=new T.Color(night?'#0b1a3a':'#a9d8e4');S.environmentIntensity=night?.24:.36;sun.color.set(night?'#7fa0ff':'#fff0d4');sun.intensity=night?1.1:2.5;
-  lamps.forEach(l=>l.intensity=night?l.userData.e:0);glow.forEach(m=>m.emissiveIntensity=night?m.userData.g:0);R.shadowMap.needsUpdate=true}
-$('dn').onclick=()=>{night=!night;mode()};mode();
-function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=walking?(w<h?62:50):35;cam.near=walking?.04:.5;cam.updateProjectionMatrix();
+const glow=[],Q=new URLSearchParams(location.search).get('q');let time=0,walking=false,W=null,qual=Q?+Q:(navigator.deviceMemory||8)<4?1:2;const NEXT=['സന്ധ്യ','രാത്രി','പകൽ'];
+function mode(){const n=time==2;document.documentElement.classList.toggle('night',n);$('dn').textContent=NEXT[time];const k=[0,.55,1][time];
+  lamps.forEach(l=>l.intensity=l.userData.e*k*.42);glow.forEach(m=>m.emissiveIntensity=m.userData.g*k);W?.time(time)}
+$('dn').onclick=()=>{time=(time+1)%3;mode()};mode();
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=walking?(w<h?62:50):35;cam.near=walking?.04:.5;cam.updateProjectionMatrix();W?.size(w,h,R.getPixelRatio());
   if(!walking&&!size.done){size.done=1;const v=Math.tan(35*Math.PI/360),d=Math.min(72,Math.max(11.3/(v*cam.aspect),9.2/v)*1.04);cam.position.set(-.32,.48,.82).normalize().multiplyScalar(d)}}
 addEventListener('resize',size);size();
 
@@ -82,23 +78,24 @@ function high(x,z,old=.4){const u=(x+10)*20-.5,v=(10-z)*20-.5,i=Math.floor(u),j=
   return w>.01?s/w:old}
 
 // ---------- people
-const skin=new T.MeshStandardMaterial({color:'#7a4527',roughness:.7}),hair=new T.MeshStandardMaterial({color:'#15100d',roughness:.6}),mundu=new T.MeshStandardMaterial({color:'#f5efe0',roughness:.8}),gold=new T.MeshStandardMaterial({color:'#d99b24',roughness:.4}),blobM=new T.MeshBasicMaterial({color:'#000',transparent:true,opacity:.28,depthWrite:false});
-const cap=(r,l)=>new T.CapsuleGeometry(r,l,4,10),geo={leg:cap(.017,.06),arm:cap(.0125,.066),body:cap(.04,.055),mundu:new T.CylinderGeometry(.04,.054,.085,16),band:new T.CylinderGeometry(.0545,.0545,.007,16),head:new T.SphereGeometry(.039,18,14),hair:new T.SphereGeometry(.042,18,12,0,6.3,0,1.75),eye:new T.SphereGeometry(.0055,8,6),blob:new T.CircleGeometry(.075,20)};
+let human=null;const HS=.1744;   // 1.72 m tall person at the scale of this world
 function label(p){const c=document.createElement('canvas');c.width=512;c.height=192;const g=c.getContext('2d'),f='"Manjari","Noto Sans Malayalam",sans-serif';
   const box=(s,y,h,px,bg,fg)=>{g.font=`700 ${px}px ${f}`;const w=Math.min(500,g.measureText(s).width+44);g.fillStyle=bg;g.beginPath();g.roundRect(256-w/2,y,w,h,h/2);g.fill();g.fillStyle=fg;g.fillText(s,256,y+h/2+3,470)};
   g.textAlign='center';g.textBaseline='middle';if(p.say)box(p.say,4,96,56,'#fffdf6','#0d3038');box(p.n,116,72,44,COL[p.c],p.c==2?'#2b1a00':'#fff');
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;p.tag.material.map?.dispose();p.tag.material.map=t;p.tag.material.needsUpdate=true}
-function person(n,c){const g=new T.Group(),shirt=new T.MeshStandardMaterial({color:COL[c],roughness:.65}),M=(k,m,x,y,z,to=g)=>{const o=new T.Mesh(geo[k],m);o.position.set(x,y,z);to.add(o);return o};
-  const limb=(k,m,x,y,d)=>{const h=new T.Group();h.position.set(x,y,0);M(k,m,0,-d,0,h);g.add(h);return h};
-  const p={n,c,g,legs:[limb('leg',skin,-.021,.1,.05),limb('leg',skin,.021,.1,.05)],arms:[limb('arm',skin,-.056,.208,.04),limb('arm',skin,.056,.208,.04)],x:0,z:0,a:0,y:.4,ph:0,sw:0,wave:0,say:''};
-  M('mundu',mundu,0,.097,0);M('band',gold,0,.058,0);M('body',shirt,0,.175,0);M('head',skin,0,.268,0);const h=M('hair',hair,0,.272,-.004);h.rotation.x=-.35;M('eye',hair,-.014,.272,.037);M('eye',hair,.014,.272,.037);
-  const b=M('blob',blobM,0,.012,0);b.rotation.x=-Math.PI/2;
-  p.tag=new T.Sprite(new T.SpriteMaterial({depthTest:false,transparent:true}));p.tag.center.set(.5,0);p.tag.renderOrder=9;S.add(p.tag);label(p);S.add(g);return p}
-function remove(p){S.remove(p.g,p.tag);p.tag.material.map.dispose();p.tag.material.dispose();clearTimeout(p.sayT)}
+function person(n,c){const g=human.clone(true),N=k=>g.getObjectByName(k),sw={value:0};g.scale.setScalar(HS);g.updateMatrixWorld(true);
+  const shirt=new T.MeshStandardMaterial({color:COL[c],roughness:.85}),own=[shirt];
+  g.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;if(o.material.name=='pshirt')o.material=shirt;
+    if(/^p(mundu|gold)$/.test(o.material.name)){const m=o.material.clone();own.push(m);m.side=T.DoubleSide;o.material=m;o.castShadow=true;   // the cloth swings with the legs
+      m.onBeforeCompile=s=>{s.uniforms.uS=sw;s.vertexShader='uniform float uS;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat t=clamp((.98-position.y)/.88,0.,1.),sd=smoothstep(-.12,.12,position.x)*2.-1.;transformed.z+=-sd*uS*.34*t*t*(position.z*-sd*uS>0.?1.25:.55);')};m.customProgramCacheKey=()=>'mundu'}});
+  const p={n,c,g,own,sw_:sw,legs:[N('legL'),N('legR')],arms:[N('armL'),N('armR')],fore:[N('foreL'),N('foreR')],x:0,z:0,a:0,y:.4,ph:0,sw:0,wave:0,say:''};
+  p.tag=new T.Sprite(new T.SpriteMaterial({depthTest:false,transparent:true,fog:false,toneMapped:false}));p.tag.center.set(.5,0);p.tag.renderOrder=9;p.tag.layers.set(1);S.add(p.tag);label(p);S.add(g);return p}
+function remove(p){S.remove(p.g,p.tag);p.own.forEach(m=>m.dispose());p.tag.material.map.dispose();p.tag.material.dispose();clearTimeout(p.sayT)}
 function speak(p,k){p.say=SAY[k]||'';p.wave=2.2;label(p);clearTimeout(p.sayT);p.sayT=setTimeout(()=>{p.say='';label(p)},4000)}
-function pose(p,moving,d){p.sw+=((moving?1:0)-p.sw)*Math.min(1,d*10);p.ph+=d*11;const s=Math.sin(p.ph)*.75*p.sw;p.legs[0].rotation.x=s;p.legs[1].rotation.x=-s;p.arms[0].rotation.set(-s*.8,0,-.12);
-  p.wave=Math.max(0,p.wave-d);p.arms[1].rotation.set(p.wave?0:s*.8,0,p.wave?2.6+.35*Math.sin(p.ph*1.3):.12);
-  p.y+=(high(p.x,p.z,p.y)-p.y)*Math.min(1,d*14);p.g.position.set(p.x,p.y+Math.abs(Math.sin(p.ph))*.008*p.sw,p.z);p.g.rotation.y=p.a;
+function pose(p,moving,d){p.sw+=((moving?1:0)-p.sw)*Math.min(1,d*10);p.ph+=d*(moving?10:1.6);const s=Math.sin(p.ph)*p.sw;p.sw_.value=s;p.legs[0].rotation.x=-s*.42;p.legs[1].rotation.x=s*.42;
+  p.wave=Math.max(0,p.wave-d);const br=.02*Math.sin(p.ph)*(1-p.sw);p.arms[0].rotation.set(s*.5+br,0,-.09);p.fore[0].rotation.x=-.18-.3*Math.max(0,-s)-.15*p.sw;
+  if(p.wave){p.arms[1].rotation.set(-.2,0,2.35);p.fore[1].rotation.set(0,0,.35+.45*Math.sin(p.wave*9))}else{p.arms[1].rotation.set(-s*.5+br,0,.09);p.fore[1].rotation.set(-.18-.3*Math.max(0,s)-.15*p.sw,0,0)}
+  p.y+=(high(p.x,p.z,p.y)-p.y)*Math.min(1,d*14);p.g.position.set(p.x,p.y+Math.abs(Math.cos(p.ph))*.005*p.sw,p.z);p.g.rotation.y=p.a;
   const k=Math.max(.42,cam.position.distanceTo(p.g.position)*(walking?.19:.11));p.tag.scale.set(k,k*.375,1);p.tag.position.set(p.x,p.y+.325,p.z)}
 
 // ---------- shared world
@@ -130,7 +127,7 @@ const cols=['ചുവപ്പ്','നീല','മഞ്ഞ','പച്ച','�
 const pick=()=>cols.forEach((b,i)=>b.setAttribute('aria-checked',i==col));pick();
 $('join').onsubmit=e=>{e.preventDefault();if(!G||$('go').disabled||me)return;const n=$('name').value.trim()||'അതിഥി';mem.set('mk-name',n);mem.set('mk-col',col);$('name').blur();
   me=person(n,col);do{me.x=-3+Math.random()*1.6;me.z=-1.5-.3*Math.sin(me.x*.4)+.15+Math.random()*.25}while(!free(me.x,me.z));me.a=Math.PI/2;me.y=high(me.x,me.z);yaw=me.a+Math.PI;
-  walking=true;O.enabled=false;size();$('join').hidden=true;for(const i of['pad','say','who','inv'])$(i).hidden=false;$('ttl').style.visibility='hidden';$('ttl').style.width=0;chips();connect()};
+  walking=true;O.enabled=false;W.walk(true);size();puffs.forEach(o=>o.visible=false);$('join').hidden=true;for(const i of['pad','say','who','inv'])$(i).hidden=false;$('ttl').style.visibility='hidden';$('ttl').style.width=0;chips();connect()};
 SAY.forEach((s,k)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{speak(me,k);send({t:'say',k})};$('say').append(b)});
 
 // ---------- controls: left pad walks, dragging the view turns, arrow keys or WASD on a computer
@@ -163,28 +160,36 @@ function walk(d){let x=jx+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||k
   const now=performance.now(),s=JSON.stringify({t:'s',x:+me.x.toFixed(3),z:+me.z.toFixed(3),a:+me.a.toFixed(2),m:mv?1:0});if((s!=sent&&now-sentAt>100)||now-sentAt>5000){sent=s;sentAt=now;if(ws?.readyState==1)ws.send(s)}}
 
 // ---------- load
-async function bytes(u,cb){const r=await fetch(u);if(!r.ok)throw Error(u);const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;cb?.(n)}return new Blob(a)}
-let mix,dur=0;const small=[];
-(async()=>{const[gz,gr]=await Promise.all([bytes('/kerala.glb.gz?v=2',n=>$('go').textContent=`ലോഡ് ചെയ്യുന്നു… ${Math.min(99,Math.round(n/25349))}%`),bytes('/ground.bin?v=3')]);G=new Int16Array(await gr.arrayBuffer());
-  const buf=await new Response(gz.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),g=await new GLTFLoader().parseAsync(buf,'');
-  const root=g.scene,clip=g.animations[0],moving=new Set((clip?.tracks||[]).map(t=>t.name.split('.')[0]));root.updateMatrixWorld(true);const sets=new Map(),seen=new Set();
+// falling water: streaks that run down
+function falls(m){m.color.setRGB(.50,.58,.62);m.roughness=.35;m.onBeforeCompile=s=>{s.uniforms.uN=W.U.uN;s.uniforms.uT=W.U.uT;s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvP=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader='uniform sampler2D uN;uniform float uT;varying vec3 vP;\n'+s.fragmentShader.replace('#include <color_fragment>','float f=texture2D(uN,vec2(vP.x*1.7,vP.y*.22+uT*.32)).r*.6+texture2D(uN,vec2(vP.x*4.1,vP.y*.5+uT*.6)).r*.4;diffuseColor.rgb*=mix(vec3(.30,.42,.42),vec3(1.25),smoothstep(.32,.68,f));')};m.customProgramCacheKey=()=>'fall'}
+async function bytes(u,cb){let r;for(let k=0;;k++){r=await fetch(u).catch(()=>null);if(r?.ok)break;if(k>6)throw Error(u);await new Promise(f=>setTimeout(f,1500))}const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;cb?.(n)}return new Blob(a)}
+let mix,dur=0;const small=[],puffs=[],shy=[],cars=[],cp=new T.Vector3();
+(async()=>{const un=b=>new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),[gz,gr,pz]=await Promise.all([bytes('/kerala.glb.gz?v=5',n=>$('go').textContent=`ലോഡ് ചെയ്യുന്നു… ${Math.min(99,Math.round(n/16774))}%`),bytes('/ground.bin?v=5'),bytes('/person.glb.gz?v=5')]);G=new Int16Array(await gr.arrayBuffer());
+  const L=new GLTFLoader(),g=await L.parseAsync(await un(gz),'');human=(await L.parseAsync(await un(pz),'')).scene;W=make(R,S,cam,G);W.walk(false);
+  const root=g.scene,clip=g.animations[0],moving=new Set((clip?.tracks||[]).map(t=>t.name.split('.')[0]));root.updateMatrixWorld(true);const sets=new Map(),seen=new Set(),moved=new Map();
   root.traverse(o=>{if(!o.isMesh)return;let mv=false;for(let p=o;p;p=p.parent)if(moving.has(p.name)||moving.has(p.uuid))mv=true;
-    const m=o.material;if(!seen.has(m)){seen.add(m);const e={win:2.2,lamp:5,headl:5}[m.name];if(e){m.emissive=new T.Color(m.name=='headl'?'#ffe6b0':'#ff9a3c');m.userData.g=e;glow.push(m)}else if(m.name!='cloud')m.emissive?.set(0)}
-    o.receiveShadow=true;o.castShadow=!mv&&!['water','cloud'].includes(m.name);
+    let m=o.material;const nm=m.name.replace(/\.\d+$/,'');
+    if(nm=='water'||nm=='cloud'){o.visible=nm=='cloud';puffs.push(o);if(nm=='cloud')o.layers.set(1);return}
+    if(mv){m=o.material=moved.get(m)||moved.set(m,m.clone()).get(m)}   // moving things keep their texture in place
+    if(!seen.has(m)){seen.add(m);const e={win:1.1,lamp:5,headl:5}[nm];if(e){m.emissive=new T.Color(nm=='headl'?'#ffe6b0':'#ff9a3c');m.userData.g=e;glow.push(m)}else m.emissive?.set(0);
+      if(nm=='fall'){falls(m)}else W.dress(m,mv)}if(mv)shy.push(o);if(mv&&/^(bus|auto|a2)/.test(o.name||'')||mv&&/^(bus|auto|a2)/.test(o.parent?.name||''))cars.push(o);
+    o.receiveShadow=true;o.castShadow=true;if(['blade','f1','f2','f3','win','lamp'].includes(nm))o.layers.set(1);
     if(!mv){const k=o.geometry.uuid+m.uuid;sets.has(k)?sets.get(k).push(o):sets.set(k,[o])}});
   // repeated plants are drawn as instances, in 5 m tiles so that what is behind you costs nothing
   for(const a of sets.values())if(a.length>3){const tiles=new Map();for(const o of a){const e=o.matrixWorld.elements,k=Math.floor(e[12]/5)+','+Math.floor(e[14]/5);tiles.has(k)?tiles.get(k).push(o):tiles.set(k,[o])}
-    for(const b of tiles.values()){const n=new T.InstancedMesh(b[0].geometry,b[0].material,b.length);b.forEach((o,i)=>{n.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});n.castShadow=b[0].castShadow&&a.length<300;n.receiveShadow=true;n.computeBoundingSphere();S.add(n);if(['blade','f1','f2','f3'].includes(n.material.name))small.push(n)}}
+    for(const b of tiles.values()){const n=new T.InstancedMesh(b[0].geometry,b[0].material,b.length);b.forEach((o,i)=>{n.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});n.layers.mask=b[0].layers.mask;n.castShadow=a.length<300;n.receiveShadow=true;n.computeBoundingSphere();S.add(n);if(['blade','f1','f2','f3'].includes(n.material.name))small.push(n)}}
   S.add(root);if(clip&&!calm){mix=new T.AnimationMixer(root);mix.clipAction(clip).play();dur=clip.duration}
-  mode();$('go').disabled=false;$('go').textContent='നടക്കാൻ തുടങ്ങാം';window.ready=true;
+  W.shade([...puffs,...shy,...small]);size();mode();$('go').disabled=false;$('go').textContent='നടക്കാൻ തുടങ്ങാം';window.ready=true;
 })().catch(e=>{console.error(e);$('go').textContent='ലോഡ് ആയില്ല. പേജ് വീണ്ടും തുറക്കൂ.'});
 document.fonts?.ready.then(()=>{if(me)label(me);others.forEach(label)});
 const ck=new T.Clock();let slow=0,fr=0;
 R.setAnimationLoop(()=>{const raw=ck.getDelta(),d=Math.min(raw,.1);
   if(mix){const t=Date.now()/1000%(dur*2);mix.setTime(Math.max(0,Math.min(dur-.001,t<dur?t:2*dur-t)))}   // clock time, so everyone sees the boats in the same place
-  if(walking){walk(d);for(const n of small)n.visible=n.boundingSphere.center.distanceTo(cam.position)<9}else O.update();
+  if(walking){walk(d);for(const n of small)n.visible=n.boundingSphere.center.distanceTo(cam.position)<9;for(const c of cars)c.visible=c.getWorldPosition(cp).distanceTo(cam.position)>.8}else O.update();
   others.forEach(p=>{const k=Math.min(1,d*9),far=Math.hypot(p.tx-p.x,p.tz-p.z);p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.a=turn(p.a,p.ta,k);pose(p,p.m||far>.03,d)});
-  if(window.ready&&raw<.5){slow+=raw;if(++fr==45){if(slow/45>.036&&ratio>.8){ratio*=.8;R.setPixelRatio(ratio);size()}slow=fr=0}}
-  R.render(S,cam)});
-window.dbg=()=>({me:me&&[me.x,me.z,me.y],others:[...others.values()].map(p=>[p.n,p.x,p.z,p.say]),calls:R.info.render.calls,tris:R.info.render.triangles,free,set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;pit=p??pit}});
+  if(window.ready&&raw<.5){slow+=raw;if(++fr==45){if(!Q&&slow/45>.034){if(qual)qual--;else if(ratio>.8){ratio*=.8;R.setPixelRatio(ratio);size()}}slow=fr=0}}
+  if(W){W.frame(now(),walking?me:null,qual);R.render(S,cam)}});
+function now(){return performance.now()/1000}
+window.dbg=()=>({qual,view:(a,b)=>{cam.position.set(...a);O.target.set(...b);O.autoRotate=false},me:me&&[me.x,me.z,me.y],others:[...others.values()].map(p=>[p.n,p.x,p.z,p.say]),calls:R.info.render.calls,tris:R.info.render.triangles,free,set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;pit=p??pit}});
 </script></body></html>

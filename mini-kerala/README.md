@@ -2,7 +2,12 @@
 A miniature 3D Kerala that friends walk through together. Live: https://mini-kerala.looku.workers.dev
 
 - `public/index.html`: the page (three.js scene, walking, controls, names)
+- `public/world.jstxt` (served as `/world.js`): the look: sky, water, ground, surface detail, shade, wind, grass, day/dusk/night
+- `public/person.glb.gz`: the walking person
 - `src/worker.js`: Cloudflare Worker plus one Durable Object that relays positions over WebSocket. Nothing is stored. At most 24 people at once.
 - `public/kerala.glb.gz`: the model. `public/ground.bin`: 400x400 walkable-height map (int16, mm).
+
+After changing a file, raise `VERSION` in `src/worker.js` and every `?v=` in `index.html` together.
+Open with `?q=0`, `?q=1` or `?q=2` to force a quality level.
 
 Deploy: `npx wrangler deploy`
