@@ -34,14 +34,14 @@ input[type=text]{width:100%;font:inherit;font-size:18px;height:48px;padding:0 14
 <script type="importmap">{"imports":{"three":"/three/three.module.min.js","three/addons/":"/three/"}}</script>
 </head><body>
 <canvas id="c" aria-label="മിനി കേരളം 3D ലോകം"></canvas>
-<header><h1 id="ttl">മിനി കേരളം</h1><button id="inv" hidden>കൂട്ടുകാരെ വിളിക്കാം</button><button id="dn">രാത്രി</button></header>
+<header><h1 id="ttl">മിനി കേരളം</h1><button id="inv" hidden>Invite friends</button><button id="dn">Evening</button></header>
 <div id="who" hidden aria-label="ഇവിടെയുള്ളവർ"></div>
 <div id="msg" role="status"><span></span></div>
 <form id="join">
   <p>പേരെഴുതി അകത്തു കയറൂ. ഈ ലിങ്ക് തുറക്കുന്ന കൂട്ടുകാരെ ഉള്ളിൽ കാണാം.</p>
   <label>നിങ്ങളുടെ പേര്<input id="name" type="text" maxlength="14" autocomplete="nickname" placeholder="ഉദാ: ഉണ്ണി"></label>
   <div id="cols" role="radiogroup" aria-label="കുപ്പായത്തിന്റെ നിറം"></div>
-  <button id="go" disabled>ലോഡ് ചെയ്യുന്നു…</button>
+  <button id="go" disabled>Loading…</button>
 </form>
 <div id="pad" hidden><div id="nub"></div></div>
 <div id="say" hidden></div>
@@ -51,7 +51,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {make} from '/world.js?v=5';
 const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const COL=['#d3222a','#1f6fd1','#f2a91b','#1d9a57','#8a3fc0','#e8579a'], SAY=['ഹായ്!','ഇങ്ങോട്ട് വാ!','അടിപൊളി!','പോകാം!'];
+const COL=['#d3222a','#1f6fd1','#f2a91b','#1d9a57','#8a3fc0','#e8579a'], SAY=['Hi!','Come here!','Awesome!',"Let's go!"];
 const mem={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 let toastT;const toast=(s,ms=3500)=>{$('msg').firstChild.textContent=s;clearTimeout(toastT);if(ms)toastT=setTimeout(()=>$('msg').firstChild.textContent='',ms)};
 
@@ -61,7 +61,7 @@ R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.shadowMap.enab
 const S=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.5,200),O=new OrbitControls(cam,R.domElement);
 Object.assign(O,{enableDamping:true,maxPolarAngle:1.5,minDistance:3,maxDistance:75,autoRotate:!calm,autoRotateSpeed:.7});O.target.set(0,innerHeight>innerWidth?-4:.4,0);
 const lamps=[[-5,1.7,3.9,16],[-3.5,1.6,6.1,12],[6.3,1.4,2.7,11],[1.6,1.6,-1.5,10],[2.2,1.2,3.6,8]].map(([x,y,z,e])=>{const l=new T.PointLight('#ff9d45',0,7,1.6);l.position.set(x,y,z);l.userData.e=e;S.add(l);return l});
-const glow=[],Q=new URLSearchParams(location.search).get('q');let time=0,walking=false,W=null,qual=Q?+Q:(navigator.deviceMemory||8)<4?1:2;const NEXT=['സന്ധ്യ','രാത്രി','പകൽ'];
+const glow=[],Q=new URLSearchParams(location.search).get('q');let time=0,walking=false,W=null,qual=Q?+Q:(navigator.deviceMemory||8)<4?1:2;const NEXT=['Evening','Night','Day'];
 function mode(){const n=time==2;document.documentElement.classList.toggle('night',n);$('dn').textContent=NEXT[time];const k=[0,.55,1][time];
   lamps.forEach(l=>l.intensity=l.userData.e*k*.42);glow.forEach(m=>m.emissiveIntensity=m.userData.g*k);W?.time(time)}
 $('dn').onclick=()=>{time=(time+1)%3;mode()};mode();
@@ -100,7 +100,7 @@ function pose(p,moving,d){p.sw+=((moving?1:0)-p.sw)*Math.min(1,d*10);p.ph+=d*(mo
 
 // ---------- shared world
 let me=null,ws=null,retry=0,stopped=false,sent='',sentAt=0;const others=new Map();
-const chips=()=>{$('who').replaceChildren(...[...others].map(([id,p])=>{const b=document.createElement('button'),i=document.createElement('i');i.style.background=COL[p.c];b.append(i,p.n);b.title='അടുത്തേക്ക് പോകാം';b.onclick=()=>near(id);return b}));if(!others.size){const b=document.createElement('button');b.textContent='ഇപ്പോൾ നിങ്ങൾ മാത്രം';b.onclick=invite;$('who').append(b)}};
+const chips=()=>{$('who').replaceChildren(...[...others].map(([id,p])=>{const b=document.createElement('button'),i=document.createElement('i');i.style.background=COL[p.c];b.append(i,p.n);b.title='Go to them';b.onclick=()=>near(id);return b}));if(!others.size){const b=document.createElement('button');b.textContent='Only you here now';b.onclick=invite;$('who').append(b)}};
 function near(id){const p=others.get(id);if(!p)return;for(let r=.3;r<1.6;r+=.15)for(let k=0;k<10;k++){const a=k*.63+p.ta,x=p.tx+Math.sin(a)*r,z=p.tz+Math.cos(a)*r;if(free(x,z)){me.x=x;me.z=z;me.y=high(x,z);me.a=Math.atan2(p.tx-x,p.tz-z);yaw=me.a+Math.PI;return}}}
 function add(d){if(others.has(d.id))remove(others.get(d.id));const p=person(d.n,d.c);Object.assign(p,{x:d.x,z:d.z,a:d.a,tx:d.x,tz:d.z,ta:d.a,m:d.m,y:high(d.x,d.z)});others.set(d.id,p)}
 const clear=()=>{others.forEach(remove);others.clear();chips()};
@@ -123,7 +123,7 @@ $('inv').onclick=invite;
 
 // ---------- join form
 let col=+(mem.get('mk-col')??Math.floor(Math.random()*6))%6||0;$('name').value=mem.get('mk-name')||'';
-const cols=['ചുവപ്പ്','നീല','മഞ്ഞ','പച്ച','വയലറ്റ്','പിങ്ക്'].map((n,i)=>{const b=document.createElement('button');b.type='button';b.style.background=COL[i];b.setAttribute('role','radio');b.ariaLabel=n;b.onclick=()=>{col=i;pick()};$('cols').append(b);return b});
+const cols=['Red','Blue','Yellow','Green','Purple','Pink'].map((n,i)=>{const b=document.createElement('button');b.type='button';b.style.background=COL[i];b.setAttribute('role','radio');b.ariaLabel=n;b.onclick=()=>{col=i;pick()};$('cols').append(b);return b});
 const pick=()=>cols.forEach((b,i)=>b.setAttribute('aria-checked',i==col));pick();
 $('join').onsubmit=e=>{e.preventDefault();if(!G||$('go').disabled||me)return;const n=$('name').value.trim()||'അതിഥി';mem.set('mk-name',n);mem.set('mk-col',col);$('name').blur();
   me=person(n,col);do{me.x=-3+Math.random()*1.6;me.z=-1.5-.3*Math.sin(me.x*.4)+.15+Math.random()*.25}while(!free(me.x,me.z));me.a=Math.PI/2;me.y=high(me.x,me.z);yaw=me.a+Math.PI;
@@ -165,7 +165,7 @@ function falls(m){m.color.setRGB(.50,.58,.62);m.roughness=.35;m.onBeforeCompile=
   s.fragmentShader='uniform sampler2D uN;uniform float uT;varying vec3 vP;\n'+s.fragmentShader.replace('#include <color_fragment>','float f=texture2D(uN,vec2(vP.x*1.7,vP.y*.22+uT*.32)).r*.6+texture2D(uN,vec2(vP.x*4.1,vP.y*.5+uT*.6)).r*.4;diffuseColor.rgb*=mix(vec3(.30,.42,.42),vec3(1.25),smoothstep(.32,.68,f));')};m.customProgramCacheKey=()=>'fall'}
 async function bytes(u,cb){let r;for(let k=0;;k++){r=await fetch(u).catch(()=>null);if(r?.ok)break;if(k>6)throw Error(u);await new Promise(f=>setTimeout(f,1500))}const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;cb?.(n)}return new Blob(a)}
 let mix,dur=0;const small=[],puffs=[],shy=[],cars=[],cp=new T.Vector3();
-(async()=>{const un=b=>new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),[gz,gr,pz]=await Promise.all([bytes('/kerala.glb.gz?v=5',n=>$('go').textContent=`ലോഡ് ചെയ്യുന്നു… ${Math.min(99,Math.round(n/16774))}%`),bytes('/ground.bin?v=5'),bytes('/person.glb.gz?v=5')]);G=new Int16Array(await gr.arrayBuffer());
+(async()=>{const un=b=>new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),[gz,gr,pz]=await Promise.all([bytes('/kerala.glb.gz?v=5',n=>$('go').textContent=`Loading… ${Math.min(99,Math.round(n/16774))}%`),bytes('/ground.bin?v=5'),bytes('/person.glb.gz?v=5')]);G=new Int16Array(await gr.arrayBuffer());
   const L=new GLTFLoader(),g=await L.parseAsync(await un(gz),'');human=(await L.parseAsync(await un(pz),'')).scene;W=make(R,S,cam,G);W.walk(false);
   const root=g.scene,clip=g.animations[0],moving=new Set((clip?.tracks||[]).map(t=>t.name.split('.')[0]));root.updateMatrixWorld(true);const sets=new Map(),seen=new Set(),moved=new Map();
   root.traverse(o=>{if(!o.isMesh)return;let mv=false;for(let p=o;p;p=p.parent)if(moving.has(p.name)||moving.has(p.uuid))mv=true;
@@ -180,8 +180,8 @@ let mix,dur=0;const small=[],puffs=[],shy=[],cars=[],cp=new T.Vector3();
   for(const a of sets.values())if(a.length>3){const tiles=new Map();for(const o of a){const e=o.matrixWorld.elements,k=Math.floor(e[12]/5)+','+Math.floor(e[14]/5);tiles.has(k)?tiles.get(k).push(o):tiles.set(k,[o])}
     for(const b of tiles.values()){const n=new T.InstancedMesh(b[0].geometry,b[0].material,b.length);b.forEach((o,i)=>{n.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});n.layers.mask=b[0].layers.mask;n.castShadow=a.length<300;n.receiveShadow=true;n.computeBoundingSphere();S.add(n);if(['blade','f1','f2','f3'].includes(n.material.name))small.push(n)}}
   S.add(root);if(clip&&!calm){mix=new T.AnimationMixer(root);mix.clipAction(clip).play();dur=clip.duration}
-  W.shade([...puffs,...shy,...small]);size();mode();$('go').disabled=false;$('go').textContent='നടക്കാൻ തുടങ്ങാം';window.ready=true;
-})().catch(e=>{console.error(e);$('go').textContent='ലോഡ് ആയില്ല. പേജ് വീണ്ടും തുറക്കൂ.'});
+  W.shade([...puffs,...shy,...small]);size();mode();$('go').disabled=false;$('go').textContent='Start walking';window.ready=true;
+})().catch(e=>{console.error(e);$('go').textContent='Could not load. Reopen the page.'});
 document.fonts?.ready.then(()=>{if(me)label(me);others.forEach(label)});
 const ck=new T.Clock();let slow=0,fr=0;
 R.setAnimationLoop(()=>{const raw=ck.getDelta(),d=Math.min(raw,.1);
