@@ -11,14 +11,34 @@ import SPOTS from './spots.json';
 import { Brain, blocked, floor } from './bots.js';
 import arena from '../public/arena.jstxt';
 import roof from '../public/roof.bin';
+import moves from '../public/moves.jstxt';
+import icon192 from '../public/icon-192.png.bin';
+import icon512 from '../public/icon-512.png.bin';
+import mask512 from '../public/mask-512.png.bin';
+import shot from '../public/shot.jpg.bin';
 import roads from '../public/roads.jstxt';
 import cars from '../public/cars.glb.gz';
 import carjs from '../public/cars.jstxt';
 import solid from '../public/solid.bin';
 import buf from '../public/three/utils/BufferGeometryUtils.jstxt';
 const JS = 'text/javascript; charset=utf-8', BIN = 'application/octet-stream';
-const VERSION = '9';   // raise together with ?v= in index.html whenever a file changes
+const VERSION = '10';   // raise together with ?v= in index.html whenever a file changes
+// the page can be installed as an app. Its service worker keeps the big files of this version; the page itself always comes fresh when there is a connection
+const APP = JSON.stringify({
+  id: '/', name: 'Mini Kerala', short_name: 'Mini Kerala', description: 'Fight your friends, drive and walk in a 3D Mini Kerala', lang: 'en', start_url: '/', scope: '/', display: 'standalone', display_override: ['fullscreen', 'standalone'], orientation: 'any', background_color: '#a9d8e4', theme_color: '#0d3038', categories: ['games'],
+  icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/mask-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
+  screenshots: [{ src: '/shot.jpg', sizes: '720x1280', type: 'image/jpeg', form_factor: 'narrow', label: 'A match in Mini Kerala' }],
+});
+const SW = `const C='mk-${VERSION}';
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(a=>Promise.all(a.filter(k=>k.startsWith('mk-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  const keep=r=>{if(r.ok){const c=r.clone();e.waitUntil(caches.open(C).then(k=>k.put(u.pathname==='/'?'/':e.request,c)).catch(()=>0))}return r};
+  if(u.pathname==='/')e.respondWith(fetch(e.request).then(keep,()=>caches.match('/').then(r=>r||Response.error())));
+  else if(u.searchParams.get('v')==='${VERSION}'||u.pathname.startsWith('/three/'))e.respondWith(caches.open(C).then(k=>k.match(e.request)).then(r=>r||fetch(e.request).then(keep)));
+});`;
 const FILES = {
+  '/app.webmanifest': [APP, 'application/manifest+json'], '/sw.js': [SW, JS], '/icon-192.png': [icon192, 'image/png'], '/icon-512.png': [icon512, 'image/png'], '/mask-512.png': [mask512, 'image/png'], '/shot.jpg': [shot, 'image/jpeg'], '/moves.js': [moves, JS],
   '/': [page, 'text/html; charset=utf-8'], '/kerala.glb.gz': [model, BIN], '/ground.bin': [ground, BIN],
   '/three/three.module.min.js': [three, JS], '/three/controls/OrbitControls.js': [orbit, JS], '/three/loaders/GLTFLoader.js': [gltf, JS],
   '/person.glb.gz': [person, BIN], '/world.js': [world, JS],
@@ -51,7 +71,7 @@ export default {
       if (!f || (req.method !== 'GET' && req.method !== 'HEAD')) return new Response('not found', { status: 404 });
       const v = u.searchParams.get('v');
       if (v && v !== VERSION) return new Response('other version', { status: 409, headers: { 'cache-control': 'no-store' } });
-      return new Response(req.method === 'HEAD' ? null : f[0], { headers: { 'content-type': f[1], 'x-content-type-options': 'nosniff', 'cache-control': u.pathname === '/' ? 'no-cache' : 'public, max-age=86400' } });
+      return new Response(req.method === 'HEAD' ? null : f[0], { headers: { 'content-type': f[1], 'x-content-type-options': 'nosniff', 'cache-control': u.pathname === '/' || u.pathname === '/sw.js' || u.pathname === '/app.webmanifest' ? 'no-cache' : 'public, max-age=86400' } });
     }
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
     const o = req.headers.get('Origin');

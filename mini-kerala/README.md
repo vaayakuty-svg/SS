@@ -7,6 +7,9 @@ A miniature 3D Kerala where friends fight timed matches, drive and walk together
 - `public/cars.jstxt` (served as `/cars.js`): the two cars, driving, seats. `public/cars.glb.gz`: their models, made by `tools/cars.py`
 - `public/roads.jstxt` (served as `/roads.js`): hills and centre lines of the hill road and the ring road, made by `tools/roads.py`. The page shapes the ground and draws the asphalt from it. `kerala.glb.gz`, `ground.bin` and `solid.bin` were built for these same roads, so they must be rebuilt when the roads move.
 - `public/solid.bin`: one bit per ground cell, things a car cannot pass (trees, people, poles)
+- `public/moves.jstxt` (served as `/moves.js`): how people move: walking, running, aiming, flying, falling, and the swing of the mundu
+- `public/person.glb.gz`: the person, jointed at hips, knees, ankles, spine, neck, shoulders and elbows, made by `tools/person.py`
+- `public/*.png.bin`, `public/shot.jpg.bin`: icons (made by `tools/icon.js`) and picture for installing the page as an app; manifest and service worker are in `src/worker.js`
 - `public/arena.jstxt` (served as `/arena.js`): the match on screen: guns, jet packs, bombs, things to pick up, effects, sounds
 - `public/roof.bin`: roof height (int16, mm) of every wall cell of `ground.bin`, in order; players can land on roofs
 - `src/bots.js`: computer players and the floor/line-of-sight map. `src/spots.json`: places where players appear, made by `tools/spots.js`

@@ -4,6 +4,7 @@
 <meta property="og:title" content="Mini Kerala"><meta property="og:description" content="Come, let us walk through Mini Kerala together!">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&display=swap">
+<link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#0d3038"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mini Kerala">
 <style>
 :root{--ink:#0d3038;--card:#fffdf6;--on:#c4281c;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
 :root.night{--ink:#fff3dc;--card:#12264a}
@@ -65,6 +66,7 @@ body.fight #pad{left:12px}#fgt{right:12px!important}
   <button id="go" disabled>Loading…</button>
   <div class="row"><input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Code" aria-label="Room code"><button id="ent" type="button" class="two" disabled>Join room</button></div>
   <div class="row"><button id="solo" type="button" class="two" disabled>Play alone</button><button id="free" type="button" class="two" disabled>Free walk</button></div>
+  <button id="app" type="button" class="two" hidden>Install app</button>
 </form>
 <div id="pad" hidden><div id="nub"></div></div>
 <div id="say" hidden></div>
@@ -72,15 +74,17 @@ body.fight #pad{left:12px}#fgt{right:12px!important}
 <button id="act" hidden></button>
 <div id="hurt"></div><div id="aim" hidden></div><div id="arr" hidden><i></i><span></span></div><div id="feed" aria-live="off"></div><div id="big" hidden></div>
 <div id="fgt" hidden><button id="bmb">Bomb</button><button id="fly">Fly</button><button id="fire">Fire</button></div>
+<div id="how" class="card" role="dialog" aria-labelledby="hh" hidden><h2 id="hh">Install app</h2><p id="hp"></p><button class="sec" id="hx">OK</button></div>
 <div id="set" class="card" role="dialog" aria-labelledby="sh" hidden><h2 id="sh">How long?</h2><p id="sp"></p><div class="row"><button class="pri" data-m="2">2 min</button><button class="pri" data-m="3">3 min</button><button class="pri" data-m="5">5 min</button></div><button class="sec" id="nst">Not now</button></div>
 <div id="end" class="card" role="dialog" aria-labelledby="won" hidden><h2 id="won"></h2><ol id="tab"></ol><div class="row"><button id="again" class="pri">Play again</button></div><button id="shut" class="sec">Close</button></div>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {make,roadDist} from '/world.js?v=9';
-import {Arena,GUNS,arm,flames,noise} from '/arena.js?v=9';
-import {Fleet,INFO} from '/cars.js?v=9';
+import {rig,move,rest,CLOTH} from '/moves.js?v=10';
+import {make,roadDist} from '/world.js?v=10';
+import {Arena,GUNS,arm,flames,noise} from '/arena.js?v=10';
+import {Fleet,INFO} from '/cars.js?v=10';
 const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COL=['#d3222a','#1f6fd1','#f2a91b','#1d9a57','#8a3fc0','#e8579a'], SAY=['Hi!','Come here!','Awesome!',"Let's go!"];
 const mem={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -118,24 +122,25 @@ function label(p){const c=document.createElement('canvas');c.width=512;c.height=
   const box=(s,y,h,px,bg,fg)=>{g.font=`700 ${px}px ${f}`;const w=Math.min(500,g.measureText(s).width+44);g.fillStyle=bg;g.beginPath();g.roundRect(256-w/2,y,w,h,h/2);g.fill();g.fillStyle=fg;g.fillText(s,256,y+h/2+3,470)};
   g.textAlign='center';g.textBaseline='middle';if(p.say)box(p.say,4,96,56,'#fffdf6','#0d3038');box(p.n,116,72,44,COL[p.c],p.c==2?'#2b1a00':'#fff');if(p.hp!==undefined&&!p.say){g.fillStyle='#000a';g.beginPath();g.roundRect(156,84,200,24,12);g.fill();g.fillStyle=p.hp>35?'#35c971':'#ff4a38';g.beginPath();g.roundRect(159,87,Math.max(18,194*p.hp/100),18,9);g.fill()}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const o=p.tag.material.map;p.tag.material.map=t;if(o)o.dispose();else p.tag.material.needsUpdate=true}
-function person(n,c){const g=human.clone(true),N=k=>g.getObjectByName(k),sw={value:0};g.scale.setScalar(HS);g.updateMatrixWorld(true);
+function person(n,c){const g=human.clone(true),r=rig(g);g.scale.setScalar(HS);g.updateMatrixWorld(true);
   const shirt=new T.MeshStandardMaterial({color:COL[c],roughness:.85}),own=[shirt];
   g.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;if(o.material.name=='pshirt')o.material=shirt;
     if(/^p(mundu|gold)$/.test(o.material.name)){const m=o.material.clone();own.push(m);m.side=T.DoubleSide;o.material=m;o.castShadow=true;   // the cloth swings with the legs
-      m.onBeforeCompile=s=>{s.uniforms.uS=sw;s.vertexShader='uniform float uS;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat t=clamp((.98-position.y)/.88,0.,1.),sd=smoothstep(-.12,.12,position.x)*2.-1.;transformed.z+=-sd*uS*.34*t*t*(position.z*-sd*uS>0.?1.25:.55);')};m.customProgramCacheKey=()=>'mundu'}});
-  const p={v:-1,q:0,n,c,g,own,sw_:sw,legs:[N('legL'),N('legR')],arms:[N('armL'),N('armR')],fore:[N('foreL'),N('foreR')],x:0,z:0,a:0,y:.4,ph:0,sw:0,wave:0,say:''};
+      m.onBeforeCompile=s=>{s.uniforms.uK=r.cloth;s.vertexShader='uniform vec4 uK;\n'+s.vertexShader.replace('#include <begin_vertex>',CLOTH)};m.customProgramCacheKey=()=>'mundu'}});
+  const p={v:-1,q:0,n,c,g,own,r,arms:r.arm,fore:r.fore,x:0,z:0,a:0,y:.4,wave:0,say:''};
   p.tag=new T.Sprite(new T.SpriteMaterial({depthTest:false,transparent:true,fog:false,toneMapped:false}));p.tag.center.set(.5,0);p.tag.renderOrder=9;p.tag.layers.set(1);S.add(p.tag);label(p);S.add(g);return p}
 function remove(p){S.remove(p.g,p.tag);p.own.forEach(m=>m.dispose());p.tag.material.map.dispose();p.tag.material.dispose();clearTimeout(p.sayT)}
 function speak(p,k){p.say=SAY[k]||'';p.wave=2.2;label(p);clearTimeout(p.sayT);p.sayT=setTimeout(()=>{p.say='';label(p)},4000)}
-function sit(p,d){const c=fleet.list[p.v],I=c.I,[x,z]=I.seats[p.q],w=p.q==0;p.g.traverse(o=>{if(/^(leg[LR]|mundu)$/.test(o.name))o.visible=false});p.low=1;p.sw=0;p.wave=Math.max(0,p.wave-d);
+function sit(p,d){const c=fleet.list[p.v],I=c.I,[x,z]=I.seats[p.q],w=p.q==0;if(!p.low){p.low=1;rest(p.r);p.r.hips.visible=false}p.wave=Math.max(0,p.wave-d);
   p.g.position.set(x,I.floor-.63,z).applyMatrix4(c.g.matrixWorld);p.g.quaternion.copy(c.g.quaternion);const t=c.st*.9;
   p.arms[0].rotation.set(w?-.78+t*.5:-.35,0,w?-.02:-.1);p.fore[0].rotation.set(w?-1.0:-1.1,0,0);p.arms[1].rotation.set(w?-.78-t*.5:-.35,0,w?.02:.1);p.fore[1].rotation.set(w?-1.0:-1.1,0,0);if(p.wave&&!w)p.fore[1].rotation.set(-2.1,0,.25*Math.sin(p.wave*9));
   p.x=p.tx=c.x;p.z=p.tz=c.z;p.y=c.y;p.a=c.a;const k=Math.max(.42,cam.position.distanceTo(p.g.position)*.19);p.tag.scale.set(k,k*.375,1);p.tag.position.set(c.x,c.y+.33+p.q*k*.17,c.z)}
-function pose(p,moving,d){if(p.v>=0){if(p.gun)p.gun.visible=p.jet.visible=false;return sit(p,d)}if(p.low){p.low=0;p.g.rotation.set(0,p.a,0);p.fore.forEach(o=>o.rotation.set(0,0,0));p.g.traverse(o=>{o.visible=true})}p.sw+=((moving?1:0)-p.sw)*Math.min(1,d*10);p.ph+=d*(moving?10:1.6);const s=Math.sin(p.ph)*p.sw;p.sw_.value=s;p.legs[0].rotation.x=-s*.42;p.legs[1].rotation.x=s*.42;
-  p.wave=Math.max(0,p.wave-d);const br=.02*Math.sin(p.ph)*(1-p.sw);p.arms[0].rotation.set(s*.5+br,0,-.09);p.fore[0].rotation.x=-.18-.3*Math.max(0,-s)-.15*p.sw;
-  if(p.wave){p.arms[1].rotation.set(-.2,0,2.35);p.fore[1].rotation.set(0,0,.35+.45*Math.sin(p.wave*9))}else{p.arms[1].rotation.set(-s*.5+br,0,.09);p.fore[1].rotation.set(-.18-.3*Math.max(0,s)-.15*p.sw,0,0)}
-  if(p.gun&&game){p.gun.visible=p.jet.visible=true;const air=p.h>floor(p.x,p.z)+.06;flames(p,air&&!p.down,performance.now()/1000);if(air)p.legs.forEach((l,i)=>l.rotation.x=.05+i*.08);p.arms[1].rotation.set(-1.35,0,.05);p.fore[1].rotation.set(-.12,0,0);p.arms[0].rotation.set(-1.25,0,-.05);p.fore[0].rotation.set(-.2,0,-.5)}
-  p.y+=((game&&p.h!==undefined?p.h:high(p.x,p.z,p.y))-p.y)*Math.min(1,d*14);p.fall=(p.fall||0)+((p.down?1:0)-(p.fall||0))*Math.min(1,d*9);p.g.visible=!(p.safe>performance.now()&&performance.now()%240<90);p.g.position.set(p.x,p.y+Math.abs(Math.cos(p.ph))*.005*p.sw+p.fall*.025,p.z);p.g.rotation.order='YXZ';p.g.rotation.set(-p.fall*1.5,p.a,0);
+function pose(p,d){if(p.v>=0){if(p.gun)p.gun.visible=p.jet.visible=false;return sit(p,d)}if(p.low){p.low=0;rest(p.r);p.r.hips.visible=true}
+  p.wave=Math.max(0,p.wave-d);p.y+=((game&&p.h!==undefined?p.h:high(p.x,p.z,p.y))-p.y)*Math.min(1,d*14);p.fall=(p.fall||0)+((p.down?1:0)-(p.fall||0))*Math.min(1,d*7);
+  const armed=!!(p.gun&&game),air=armed&&!p.down&&p.h>floor(p.x,p.z)+.06;if(p!=me)p.el=(p.el||0)*(1-Math.min(1,d*.6));
+  const up=move(p.r,{x:p.x/HS,z:p.z/HS,a:p.a,air,down:p.fall,aim:armed?(p==me?Math.max(-.9,Math.min(.9,.06-pit)):p.el):null,long:armed&&p.gun.k>0,wave:p.wave},d);
+  if(armed){p.jet.visible=true;flames(p,air,performance.now()/1000);const h=p.r.hold;p.gun.visible=!!h;if(h){p.gun.position.set(...h[0]);p.gun.rotation.x=h[1]}}
+  p.g.visible=!(p.safe>performance.now()&&performance.now()%240<90);p.g.position.set(p.x,p.y+up*HS*(1-p.fall)+p.fall*.02,p.z);p.g.rotation.order='YXZ';p.g.rotation.set(p.r.lean*(1-p.fall)-p.fall*1.5,p.a,p.r.roll);
   const k=Math.max(.42,cam.position.distanceTo(p.g.position)*(walking?.19:.11));p.tag.scale.set(k,k*.375,1);p.tag.position.set(p.x,p.y+.325,p.z)}
 
 // ---------- shared world
@@ -177,7 +182,7 @@ function aim(){const G=GUNS[me.w],o=cam.position,skip=Math.max(.1,(tgt.x-o.x)*ra
   for(let q=skip+.1;q<far;q+=.05)if(floor(o.x+ray.x*q,o.z+ray.z*q)>o.y+ray.y*q){far=q;break}
   for(const p of others.values()){if(p.down||p.safe>performance.now())continue;const X=p.x-o.x,Y=p.y+.16-o.y,Z=p.z-o.z,t=X*ray.x+Y*ray.y+Z*ray.z;if(t<skip||t>far)continue;if(Math.hypot(X-ray.x*t,(Y-ray.y*t)*.55,Z-ray.z*t)<.085+(p.v>=0?.1:0)){far=t;hit=p}}
   spot.copy(o).addScaledVector(ray,far);return hit}
-const v3=new T.Vector3(),muzzle=p=>new T.Vector3(p.x+Math.sin(p.a)*.14-Math.cos(p.a)*.03,p.y+.24,p.z+Math.cos(p.a)*.14+Math.sin(p.a)*.03);
+const v3=new T.Vector3(),muzzle=p=>p.gun?.visible&&p.v<0?p.gun.localToWorld(new T.Vector3(0,.06,[.2,.6,.66,.92][p.gun.k])):new T.Vector3(p.x+Math.sin(p.a)*.14-Math.cos(p.a)*.03,p.y+.24,p.z+Math.cos(p.a)*.14+Math.sin(p.a)*.03);
 function play(d){const t=performance.now(),c=$('clk');
   if(t<game.t0){const n=Math.ceil((game.t0-t)/1000);if(n!=lastSec){lastSec=n;big(n>3?'Ready':String(n));if(n<4)notes([440],0)}const n2=Math.round((game.t1-game.t0)/1000);c.textContent=Math.floor(n2/60)+':'+String(n2%60).padStart(2,'0')}
   else{const n=Math.max(0,Math.ceil((game.t1-t)/1000));if(n!=lastSec){if(lastSec>0&&lastSec<5&&n>20){big('Go!',1);notes([880],0)}lastSec=n;c.textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');c.classList.toggle('last',n<=15);if(n<=5&&n)notes([660],0)}if(t>game.t1+6000){stop();return}}
@@ -191,9 +196,9 @@ function play(d){const t=performance.now(),c=$('clk');
 function air(d){const t=performance.now(),f=floor(me.x,me.z),up=(lift||keys.ShiftLeft||keys.ShiftRight)&&me.fuel>0&&RDY();if(up){me.vy=Math.min(1.15,me.vy+7*d);me.fuel=Math.max(0,me.fuel-d/3.2)}else{me.vy=Math.max(-2.6,me.vy-4.5*d);me.fuel=Math.min(1,me.fuel+d*(me.h<=f+.02?.45:.08))}
   me.h=Math.min(5.5,me.h+me.vy*d);if(me.h<=f||!up&&me.vy<=0&&me.vy>-.4&&me.h<f+.1){me.h=f;me.vy=0}const q=Math.round(me.fuel*50)*2;if(q!=air.q){air.q=q;$('fly').style.setProperty('--f',q+'%')}}
 function event(d,p){const q=who(d.id),b=d.by&&who(d.by),t=performance.now();
-  if(d.t=='shot'&&q){const z=new T.Vector3(d.x,d.y,d.z);if(q!=me&&q.v<0){q.a=q.ta=Math.atan2(d.x-q.x,d.z-q.z);arm(q,d.w)}arena.shot(muzzle(q),z,d.w);bang(d.w,q.x,q.z)}
+  if(d.t=='shot'&&q){const z=new T.Vector3(d.x,d.y,d.z);if(q!=me&&q.v<0){q.a=q.ta=Math.atan2(d.x-q.x,d.z-q.z);arm(q,d.w);q.el=Math.atan2(d.y-q.y-.24,Math.hypot(d.x-q.x,d.z-q.z))}q.r.kick=1;arena.shot(muzzle(q),z,d.w);bang(d.w,q.x,q.z)}
   else if(d.t=='bomb'&&q)arena.bomb(muzzle(q),new T.Vector3(d.x,d.y,d.z),d.ms,()=>bang('b',d.x,d.z));
-  else if(d.t=='hit'&&q){q.hp=d.hp;if(q==me){me.hurtAt=t;$('hurt').animate?.([{opacity:.75},{opacity:0}],{duration:450});navigator.vibrate?.(40)}else{label(q);if(b==me){const A=sound();if(A)noise(A,'h',.25)}}}
+  else if(d.t=='hit'&&q){q.hp=d.hp;q.r.flinch=1;if(q==me){me.hurtAt=t;$('hurt').animate?.([{opacity:.75},{opacity:0}],{duration:450});navigator.vibrate?.(40)}else{label(q);if(b==me){const A=sound();if(A)noise(A,'h',.25)}}}
   else if(d.t=='ko'&&q){q.down=true;q.hp=0;if(b)sc(d.by).s=d.s;feed(d.id==d.by?(q==me?'You':q.n)+' blew up by accident':(b==me?'You':b?.n||'Someone')+' knocked out '+(q==me?'you':q.n));if(q==me){me.fuel=1;big(b&&b!=me?'Knocked out by '+b.n:'Knocked out');navigator.vibrate?.(150);notes([330,262,196],.11)}else{label(q);if(b==me){big('Knockout!',1);notes([784,1047],.08)}}board()}
   else if(d.t=='back'&&q){Object.assign(q,{down:false,hp:100,safe:t+2000,x:d.x,z:d.z,tx:d.x,tz:d.z,h:floor(d.x,d.z)});q.y=q.h;if(q==me){Object.assign(me,{hurtAt:0,w:0,am:0,nb:2,vy:0,fuel:1});big('');gear()}else{arm(q,0);label(q)}}
   else if(d.t=='got'){arena.put(d.i,[0]);if(q==me){if(d.k<4){me.w=d.k;me.am=GUNS[d.k].rounds}else if(d.k==4)me.nb=Math.min(5,me.nb+2);else{me.hp=d.hp;me.hurtAt=t}toast(arena.name(d.k)+(d.k==5?': +50 health':d.k==4?': +2':''),1800);notes([660,880],.07);gear()}else if(q&&d.k<4)arm(q,d.k)}
@@ -281,12 +286,13 @@ function walk(d){let x=jx+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||k
   if(car){mv=false;const g=Math.max(gas,y<-.35?Math.min(1,-y*1.2):0)-Math.max(brk,y>.45?y:0);if(!me.q){fleet.drive(car,g,Math.max(-1,Math.min(1,x*1.1)),d);if(car.hit)navigator.vibrate?.(40)}
     if(!pts.size)yaw=turn(yaw,car.a+Math.PI,Math.min(1,d*(Math.abs(car.v)>.05?2.6:0)))}
   if(me.down)mv=false;const fight=game&&!car;if(fight&&me.h===undefined)me.h=high(me.x,me.z);
-  if(mv){const s=Math.min(1,l)*(game?1.25:.8),dir=yaw+Math.atan2(x,y),vx=Math.sin(dir),vz=Math.cos(dir);if(!game)me.a=turn(me.a,dir,Math.min(1,d*12));
+  const want=mv?Math.min(1,l)*(game?1.25:.8):0,dir=yaw+Math.atan2(x,y),ease=1-Math.exp(-d*(fight&&me.h>floor(me.x,me.z)+.06?6:12));me.sx=car||me.down?0:(me.sx||0)+(Math.sin(dir)*want-(me.sx||0))*ease;me.sz=car||me.down?0:(me.sz||0)+(Math.cos(dir)*want-(me.sz||0))*ease;const s=Math.hypot(me.sx,me.sz);
+  if(s>.04){const vx=me.sx/s,vz=me.sz/s;if(!game&&mv)me.a=turn(me.a,dir,Math.min(1,d*9));
     const pass=fight?(x,z)=>Math.hypot(x,z)<9.7&&floor(x,z)<=me.h+(me.h<0?.24:.13)&&(me.h>high(x,z)+.35||!fleet.inside(x,z,.03)):ok,up=fight?0:Math.max(0,(high(me.x+vx*.1,me.z+vz*.1,me.y)-high(me.x,me.z,me.y))/.1),st=s*d/(1+up),n=Math.ceil(st/.03);
     for(let i=0;i<n;i++){const ax=me.x+vx*st/n,az=me.z+vz*st/n;if(pass(ax,az)){me.x=ax;me.z=az}else if(pass(ax,me.z))me.x=ax;else if(pass(me.x,az))me.z=az}
-    if(!pts.size&&y<.3&&!game)yaw=turn(yaw,me.a+Math.PI,Math.min(1,d*1.1*Math.min(1,l)))}
+    if(mv&&!pts.size&&y<.3&&!game)yaw=turn(yaw,me.a+Math.PI,Math.min(1,d*1.1*Math.min(1,l)))}
   if(fight){air(d);if(!me.down)me.a=turn(me.a,yaw+Math.PI,Math.min(1,d*18))}
-  if(!car)pose(me,mv&&!(fight&&me.h>floor(me.x,me.z)+.06),d);me.tag.visible=!!me.say&&!game;offer();
+  if(!car)pose(me,d);me.tag.visible=!!me.say&&!game;offer();
   if(car)tgt.set(car.x,car.y+.27,car.z);else if(fight)tgt.set(me.x+Math.cos(yaw)*.12,me.y+.36,me.z-Math.sin(yaw)*.12);else tgt.set(me.x,me.y+.27,me.z);const far=car?zoom*1.25:fight?1:zoom;
   // near a wall look down from higher up; pull in close only if that does not help
   const eave=(X,Z)=>{const u=X+5,v=2.2-Z;return Math.abs(u*.969+v*.247)<1.45&&Math.abs(v*.969-u*.247)<1.2};   // temple roof
@@ -307,7 +313,7 @@ function falls(m){m.color.setRGB(.50,.58,.62);m.roughness=.35;m.onBeforeCompile=
 async function bytes(u,cb){let r;for(let k=0;;k++){r=await fetch(u).catch(()=>null);if(r?.ok)break;if(k>6)throw Error(u);await new Promise(f=>setTimeout(f,1500))}const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;cb?.(n)}return new Blob(a)}
 let mix,dur=0;const small=[],puffs=[],shy=[],cars=[],traffic=[],cp=new T.Vector3();
 const HOME=[[-1.6,-.32,3.14],[-.25,-.36,3.14]];
-(async()=>{const un=b=>new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),[gz,gr,pz,cz,hz,rz]=await Promise.all([bytes('/kerala.glb.gz?v=9',n=>$('go').textContent=`Loading… ${Math.min(99,Math.round(n/16201))}%`),bytes('/ground.bin?v=9'),bytes('/person.glb.gz?v=9'),bytes('/cars.glb.gz?v=9'),bytes('/solid.bin?v=9'),bytes('/roof.bin?v=9')]);HARD=new Uint8Array(await hz.arrayBuffer());G=new Int16Array(await gr.arrayBuffer());roofs(await rz.arrayBuffer());
+(async()=>{const un=b=>new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),[gz,gr,pz,cz,hz,rz]=await Promise.all([bytes('/kerala.glb.gz?v=10',n=>$('go').textContent=`Loading… ${Math.min(99,Math.round(n/16201))}%`),bytes('/ground.bin?v=10'),bytes('/person.glb.gz?v=10'),bytes('/cars.glb.gz?v=10'),bytes('/solid.bin?v=10'),bytes('/roof.bin?v=10')]);HARD=new Uint8Array(await hz.arrayBuffer());G=new Int16Array(await gr.arrayBuffer());roofs(await rz.arrayBuffer());
   const L=new GLTFLoader(),g=await L.parseAsync(await un(gz),'');human=(await L.parseAsync(await un(pz),'')).scene;W=make(R,S,cam,G);W.walk(false);
   const root=g.scene,clip=g.animations[0],moving=new Set((clip?.tracks||[]).map(t=>t.name.split('.')[0]));root.updateMatrixWorld(true);const sets=new Map(),seen=new Set(),moved=new Map();
   root.traverse(o=>{if(!o.isMesh)return;let mv=false;for(let p=o;p;p=p.parent)if(moving.has(p.name)||moving.has(p.uuid))mv=true;
@@ -325,6 +331,12 @@ const HOME=[[-1.6,-.32,3.14],[-.25,-.36,3.14]];
   const cp3=new T.Vector3();fleet=new Fleet(T,(await L.parseAsync(await un(cz),'')).scene,m=>W.dress(m,true),S,HS,{cell,high,hard,road:(x,z)=>Math.abs(-z-1.5-.3*Math.sin(x*.4))<.62||roadDist(x,z)<.42,edge:(x,z)=>Math.abs(-z-1.5-.3*Math.sin(x*.4))<1.05,extra:()=>traffic.map(o=>{o.getWorldPosition(cp3);return[cp3.x,cp3.z,.13]})});HOME.forEach((h,k)=>fleet.place(k,...h));
   W.shade([...fleet.list.map(c=>c.g),...puffs,...shy,...small]);size();mode();busy(false);$('go').textContent=label0;main();window.ready=true;
 })().catch(e=>{console.error(e);$('go').textContent='Could not load. Reopen the page.'});
+// ---------- as an app on the home screen
+{let ask=null;const app=$('app'),own=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone;app.hidden=!!own;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;app.hidden=false});addEventListener('appinstalled',()=>{ask=null;app.hidden=true;toast('Installed. Open Mini Kerala from your home screen.',4000)});
+  app.onclick=async()=>{if(ask){const a=ask;ask=null;a.prompt();await a.userChoice.catch(()=>0);return}
+    $('hp').textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)?'In Safari, tap the Share button, then “Add to Home Screen”.':/; wv\)|FBAN|FBAV|Instagram/.test(navigator.userAgent)?'Open this page in Chrome first. Then tap Install app again.':'Open the Chrome menu ⋮, then tap “Add to Home screen” or “Install app”. If it is installed already, open it from your home screen.';$('how').hidden=false};$('hx').onclick=()=>$('how').hidden=true;
+  navigator.serviceWorker?.register('/sw.js').catch(()=>0)}
 document.fonts?.ready.then(()=>{if(me)label(me);others.forEach(label)});
 const ck=new T.Clock();let slow=0,fr=0;
 R.setAnimationLoop(()=>{const raw=ck.getDelta(),d=Math.min(raw,.1);
@@ -332,7 +344,7 @@ R.setAnimationLoop(()=>{const raw=ck.getDelta(),d=Math.min(raw,.1);
   if(game&&me)play(d);
   if(walking){walk(d);for(const n of small)n.visible=n.boundingSphere.center.distanceTo(cam.position)<9;for(const c of cars)c.visible=c.getWorldPosition(cp).distanceTo(cam.position)>.8}else O.update();
   if(fleet){const mine=me&&me.v>=0&&!me.q?fleet.list[me.v]:null;fleet.tick(d,mine,time,now(),[0,1].map(k=>me&&seated(k,0)),high);W.cars(fleet.list);if(me?.v>=0)sit(me,d)}
-  others.forEach(p=>{if(p.v>=0){sit(p,d);return}const k=Math.min(1,d*9),far=Math.hypot(p.tx-p.x,p.tz-p.z);p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.a=turn(p.a,p.ta,k);pose(p,p.m||far>.03,d)});
+  others.forEach(p=>{if(p.v>=0){sit(p,d);return}const k=Math.min(1,d*9);p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.a=turn(p.a,p.ta,k);pose(p,d)});
   if(window.ready&&raw<.5){slow+=raw;if(++fr==45){if(!Q&&slow/45>.034){if(qual)qual--;else if(ratio>.8){ratio*=.8;R.setPixelRatio(ratio);size()}}slow=fr=0}}
   if(W){W.frame(now(),walking?me:null,qual);R.render(S,cam)}});
 function now(){return performance.now()/1000}
