@@ -17,7 +17,7 @@ import carjs from '../public/cars.jstxt';
 import solid from '../public/solid.bin';
 import buf from '../public/three/utils/BufferGeometryUtils.jstxt';
 const JS = 'text/javascript; charset=utf-8', BIN = 'application/octet-stream';
-const VERSION = '8';   // raise together with ?v= in index.html whenever a file changes
+const VERSION = '9';   // raise together with ?v= in index.html whenever a file changes
 const FILES = {
   '/': [page, 'text/html; charset=utf-8'], '/kerala.glb.gz': [model, BIN], '/ground.bin': [ground, BIN],
   '/three/three.module.min.js': [three, JS], '/three/controls/OrbitControls.js': [orbit, JS], '/three/loaders/GLTFLoader.js': [gltf, JS],
@@ -151,7 +151,7 @@ export class World extends DurableObject {
   lie() { for (let i = 0; ; i++) { const q = SPOTS[Math.floor(Math.random() * SPOTS.length)]; if (i > 40 || !this.game.items.some(t => Math.hypot(t[1] - q[0], t[2] - q[1]) < 1.6)) return q; } }
   height(p) { return p.v >= 0 ? floor(...this.at(p)) + .1 : p.y ?? floor(p.x, p.z); }
   // a shot along yaw a and rise e: the first one near the line is hit, unless a house or hill is in between
-  fire(p, a, e) {
+  fire(p, a, e, seen) {   // seen: who was under the shooter's cross; screens lag a little, so that one may have moved on by a step
     const g = this.playing(), me = g?.sc[p.k], now = Date.now();
     if (!me || me.down || p.v >= 0) return;
     const gun = GUNS[me.w]; if (now - me.shot < gun.gap * .7) return;
@@ -163,7 +163,7 @@ export class World extends DurableObject {
       if (o.k === p.k || !g.sc[o.k] || g.sc[o.k].down) continue;
       const [ox, oz] = this.at(o), X = ox - p.x, Y = this.height(o) + .16 - y, Z = oz - p.z, t = X * dx + Y * dy + Z * dz;
       if (t < 0 || t > far) continue;
-      if (Math.hypot(X - dx * t, (Y - dy * t) * .75, Z - dz * t) < gun.wide + (o.v >= 0 ? .1 : 0)) { far = t; hit = o; }
+      if (Math.hypot(X - dx * t, (Y - dy * t) * .75, Z - dz * t) < (o.id === seen ? .38 : gun.wide * .8) + (o.v >= 0 ? .1 : 0)) { far = t; hit = o; }
     }
     const wall = blocked(p.x, y, p.z, p.x + dx * far, y + dy * far, p.z + dz * far); if (wall !== null) { far *= wall; hit = null; }
     const r = v => Math.round(v * 100) / 100;
@@ -280,7 +280,7 @@ export class World extends DurableObject {
     } else if (p && d.t === 'play') {
       this.begin(p, d.min);
     } else if (p && d.t === 'fire') {
-      this.fire(p, num(d.a, -7, 7), num(d.e, -1.5, 1.5));
+      this.fire(p, num(d.a, -7, 7), num(d.e, -1.5, 1.5), d.o);
     } else if (p && d.t === 'bomb') {
       this.bomb(p, num(d.x, -10, 10), num(d.z, -10, 10));
     } else if (p && d.t === 'get') {
