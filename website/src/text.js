@@ -1,0 +1,38 @@
+export const TEXT = {
+  ml: {
+    h1: 'ടയർ, വീൽ അലൈൻമെന്റ്, കാർ വാഷ്', hint: 'ഷോപ്പ് വിരൽ കൊണ്ട് തിരിച്ചു നോക്കൂ. ഒരു സർവീസ് തൊട്ടാൽ അടുത്തു കാണാം.',
+    book: 'ബുക്ക് ചെയ്യൂ', close: 'അടയ്ക്കുക', enter: 'അകത്തു കാണൂ', leave: 'പുറത്തേക്ക്', next: 'അടുത്ത സ്ഥലം', look: 'ചുറ്റും നോക്കാൻ വലിക്കൂ',
+    all: 'മുഴുവൻ ഷോപ്പ്', roofOn: 'മേൽക്കൂര അടയ്ക്കുക', roofOff: 'മേൽക്കൂര തുറക്കുക', hour: 'സമയം', loading: 'ഷോപ്പ് തുറക്കുന്നു…', fail: 'ഈ ഫോണിൽ 3D കാഴ്ച തുറക്കാനായില്ല. സർവീസ് ബുക്ക് ചെയ്യാൻ ബട്ടൺ അമർത്തൂ.',
+    bookT: 'സർവീസ് ബുക്ക് ചെയ്യാം', fServ: 'ഏതു സർവീസ് വേണം?', fName: 'പേര്', fPhone: 'ഫോൺ നമ്പർ', fCar: 'വാഹനം (മോഡൽ)', fSize: 'ടയർ സൈസ് (അറിയാമെങ്കിൽ)', fDate: 'തീയതി', fTime: 'സൗകര്യമുള്ള സമയം',
+    slots: ['രാവിലെ', 'ഉച്ചയ്ക്ക്', 'വൈകിട്ട്'], make: 'ബുക്കിംഗ് മെസ്സേജ് തയ്യാറാക്കൂ', err: 'സർവീസ്, പേര്, ഫോൺ നമ്പർ, തീയതി എന്നിവ പൂരിപ്പിക്കൂ.',
+    errPhone: 'ഫോൺ നമ്പർ ശരിയാണോ എന്ന് നോക്കൂ.', errDate: 'ഇന്നോ അതിനു ശേഷമോ ഉള്ള തീയതി തിരഞ്ഞെടുക്കൂ.',
+    doneT: 'മെസ്സേജ് തയ്യാർ. WhatsApp വഴി അയച്ചാലേ ബുക്കിംഗ് ഷോപ്പിൽ എത്തൂ.', wa: 'WhatsApp-ൽ അയയ്ക്കൂ', copy: 'കോപ്പി ചെയ്യൂ', copied: 'കോപ്പി ചെയ്തു', copyFail: 'മെസ്സേജ് തിരഞ്ഞെടുത്ത് കോപ്പി ചെയ്യൂ', edit: 'വിവരങ്ങൾ മാറ്റുക',
+    waNote: 'ഷോപ്പിന്റെ WhatsApp നമ്പർ ചേർത്തിട്ടില്ല. തൽക്കാലം WhatsApp തുറന്ന് ആർക്ക് അയക്കണമെന്ന് നിങ്ങൾ തിരഞ്ഞെടുക്കണം.', msg: 'Gripco സർവീസ് ബുക്കിംഗ്',
+    places: {
+      tyres: ['ടയറുകൾ', 'ടയർ റാക്കും ഫിറ്റിംഗ് ഏരിയയും ഒരേ ഹാളിൽ.', ['ചുമർ നിറയെ ടയർ റാക്ക്', 'രണ്ടു തൂണുള്ള കാർ ലിഫ്റ്റ്', 'ടയർ മാറ്റുന്ന മെഷീൻ']],
+      align: ['വീൽ അലൈൻമെന്റ്', 'വണ്ടി ഒരു വശത്തേക്ക് വലിയുന്നോ, ടയർ ഒരു വശം മാത്രം തേയുന്നോ? അലൈൻമെന്റ് നോക്കാൻ സമയമായി.', ['അലൈൻമെന്റ് റാംപ്', 'നാലു വീലിലും ക്ലാമ്പ്', 'അളവുകൾ കാണിക്കുന്ന സ്ക്രീൻ']],
+      wash: ['കാർ വാഷ്', 'രണ്ടു വാഷിംഗ് ബേ അടുത്തടുത്ത്.', ['വാഷിംഗ് ബേ 1', 'വാഷിംഗ് ബേ 2', 'വെള്ളം ഒഴുകിപ്പോകാൻ ഡ്രെയിൻ']],
+      clean: ['ക്ലീനിംഗ് ബേ', 'കഴുകിയ ശേഷം വൃത്തിയാക്കാൻ വേറെ ബേ.', ['വെളിച്ചമുള്ള പ്രത്യേക ബേ', 'വാഷിംഗ് ബേയുടെ തൊട്ടടുത്ത്']],
+      office: ['ഷോറൂം & ഓഫീസ്', 'ഇരുന്ന് സംസാരിക്കാം; ഗ്ലാസിലൂടെ നിങ്ങളുടെ വണ്ടിയും കാണാം.', ['ടയർ ഡിസ്പ്ലേ', 'വർക്ക്ഷോപ്പിലേക്ക് നേരിട്ടുള്ള കാഴ്ച', 'മുകളിൽ ടോയ്‌ലറ്റ്']],
+      yard: ['പാർക്കിംഗ്', 'റോഡിൽ നിന്ന് നേരെ കയറാവുന്ന വിശാലമായ മുറ്റം.', ['മുന്നിലും വശത്തും പാർക്കിംഗ്', 'രാത്രി വെളിച്ചം']],
+    },
+  },
+  en: {
+    h1: 'Tyres, wheel alignment and car wash', hint: 'Drag to turn the shop around. Tap a service to go closer.',
+    book: 'Book a service', close: 'Close', enter: 'Step inside', leave: 'Go outside', next: 'Next place', look: 'Drag to look around',
+    all: 'Whole shop', roofOn: 'Close the roof', roofOff: 'Open the roof', hour: 'Time of day', loading: 'Opening the shop…', fail: 'The 3D view could not open on this device. You can still book a service with the button.',
+    bookT: 'Book a service', fServ: 'Which service do you need?', fName: 'Name', fPhone: 'Phone number', fCar: 'Vehicle (model)', fSize: 'Tyre size (if you know it)', fDate: 'Date', fTime: 'Time that suits you',
+    slots: ['Morning', 'Midday', 'Evening'], make: 'Prepare booking message', err: 'Fill in the service, name, phone number and date.',
+    errPhone: 'Check the phone number.', errDate: 'Choose today or a later date.',
+    doneT: 'Your message is ready. The booking reaches the shop only when you send it on WhatsApp.', wa: 'Send on WhatsApp', copy: 'Copy', copied: 'Copied', copyFail: 'Select the message and copy it', edit: 'Change details',
+    waNote: 'The shop’s WhatsApp number has not been added yet. For now WhatsApp opens and you choose who to send it to.', msg: 'Gripco service booking',
+    places: {
+      tyres: ['Tyres', 'The tyre racks and the fitting area share one hall.', ['A full wall of tyre racks', 'Two-post car lift', 'Tyre changing machine']],
+      align: ['Wheel alignment', 'Does the car pull to one side, or wear its tyres on one edge? It is time to check the alignment.', ['Alignment ramp', 'Clamps on all four wheels', 'Screen showing the readings']],
+      wash: ['Car wash', 'Two washing bays, side by side.', ['Washing bay 1', 'Washing bay 2', 'Drain across the front']],
+      clean: ['Cleaning bay', 'A separate bay for cleaning after the wash.', ['Its own well-lit bay', 'Right beside the washing bays']],
+      office: ['Showroom and office', 'Sit down and talk, with your car in view through the glass.', ['Tyre display', 'Direct view of the workshop', 'Toilet on the upper floor']],
+      yard: ['Parking', 'A wide yard you can drive straight into from the road.', ['Parking in front and along the side', 'Lit at night']],
+    },
+  },
+};
