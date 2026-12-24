@@ -54,8 +54,8 @@ input[type=text]{width:100%;font:inherit;font-size:18px;height:48px;padding:0 14
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {make} from '/world.js?v=6';
-import {Fleet,INFO} from '/cars.js?v=6';
+import {make,roadDist} from '/world.js?v=7';
+import {Fleet,INFO} from '/cars.js?v=7';
 const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COL=['#d3222a','#1f6fd1','#f2a91b','#1d9a57','#8a3fc0','#e8579a'], SAY=['Hi!','Come here!','Awesome!',"Let's go!"];
 const mem={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -184,7 +184,8 @@ function walk(d){let x=jx+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||k
   if(car)tgt.set(car.x,car.y+.27,car.z);else tgt.set(me.x,me.y+.27,me.z);const far=car?zoom*1.25:zoom;
   // near a wall look down from higher up; pull in close only if that does not help
   const eave=(X,Z)=>{const u=X+5,v=2.2-Z;return Math.abs(u*.969+v*.247)<1.45&&Math.abs(v*.969-u*.247)<1.2};   // temple roof
-  const solid=(X,Y,Z)=>cell(X,Z)==WALL&&Y<(X>5.6?2.5:eave(X,Z)?2:1.2)||eave(X,Z)&&Y>1.02&&Y<1.7;
+  const solid=(X,Y,Z)=>cell(X,Z)==WALL&&Y<(X>5.6?2.5:eave(X,Z)?2:1.2)||eave(X,Z)&&Y>1.02&&Y<1.7||cell(X,Z)>550&&Y<cell(X,Z)/1000+(roadDist(X,Z)>.46?.24:.05);   // and hillsides with their bushes
+
   const reach=a=>{const c=Math.cos(a),h=Math.sin(a);for(let q=.1;q<far;q+=.05)if(solid(tgt.x+Math.sin(yaw)*c*q,tgt.y+h*q,tgt.z+Math.cos(yaw)*c*q))return Math.max(.2,q-.08);return far};
   let a=pit,r=reach(a);for(let b=pit+.08;r<far*.8&&b<1.45;b+=.08){const q=reach(b);if(q>r+.05){r=q;a=b}}
   walk.a=walk.a===undefined?a:walk.a+(a-walk.a)*Math.min(1,d*8);r=Math.max(r,.3);const c=Math.cos(walk.a);eye.set(Math.sin(yaw)*c,Math.sin(walk.a),Math.cos(yaw)*c);
@@ -200,7 +201,7 @@ function falls(m){m.color.setRGB(.50,.58,.62);m.roughness=.35;m.onBeforeCompile=
 async function bytes(u,cb){let r;for(let k=0;;k++){r=await fetch(u).catch(()=>null);if(r?.ok)break;if(k>6)throw Error(u);await new Promise(f=>setTimeout(f,1500))}const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;cb?.(n)}return new Blob(a)}
 let mix,dur=0;const small=[],puffs=[],shy=[],cars=[],traffic=[],cp=new T.Vector3();
 const HOME=[[-1.6,-.32,3.14],[-.25,-.36,3.14]];
-(async()=>{const un=b=>new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),[gz,gr,pz,cz,hz]=await Promise.all([bytes('/kerala.glb.gz?v=6',n=>$('go').textContent=`Loading… ${Math.min(99,Math.round(n/16774))}%`),bytes('/ground.bin?v=6'),bytes('/person.glb.gz?v=6'),bytes('/cars.glb.gz?v=6'),bytes('/solid.bin?v=6')]);HARD=new Uint8Array(await hz.arrayBuffer());G=new Int16Array(await gr.arrayBuffer());
+(async()=>{const un=b=>new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),[gz,gr,pz,cz,hz]=await Promise.all([bytes('/kerala.glb.gz?v=7',n=>$('go').textContent=`Loading… ${Math.min(99,Math.round(n/16201))}%`),bytes('/ground.bin?v=7'),bytes('/person.glb.gz?v=7'),bytes('/cars.glb.gz?v=7'),bytes('/solid.bin?v=7')]);HARD=new Uint8Array(await hz.arrayBuffer());G=new Int16Array(await gr.arrayBuffer());
   const L=new GLTFLoader(),g=await L.parseAsync(await un(gz),'');human=(await L.parseAsync(await un(pz),'')).scene;W=make(R,S,cam,G);W.walk(false);
   const root=g.scene,clip=g.animations[0],moving=new Set((clip?.tracks||[]).map(t=>t.name.split('.')[0]));root.updateMatrixWorld(true);const sets=new Map(),seen=new Set(),moved=new Map();
   root.traverse(o=>{if(!o.isMesh)return;let mv=false;for(let p=o;p;p=p.parent)if(moving.has(p.name)||moving.has(p.uuid))mv=true;
@@ -215,7 +216,7 @@ const HOME=[[-1.6,-.32,3.14],[-.25,-.36,3.14]];
   for(const a of sets.values())if(a.length>3){const tiles=new Map();for(const o of a){const e=o.matrixWorld.elements,k=Math.floor(e[12]/5)+','+Math.floor(e[14]/5);tiles.has(k)?tiles.get(k).push(o):tiles.set(k,[o])}
     for(const b of tiles.values()){const n=new T.InstancedMesh(b[0].geometry,b[0].material,b.length);b.forEach((o,i)=>{n.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});n.layers.mask=b[0].layers.mask;n.castShadow=a.length<300;n.receiveShadow=true;n.computeBoundingSphere();S.add(n);if(['blade','f1','f2','f3'].includes(n.material.name))small.push(n)}}
   S.add(root);if(clip&&!calm){mix=new T.AnimationMixer(root);mix.clipAction(clip).play();dur=clip.duration}
-  const cp3=new T.Vector3();fleet=new Fleet(T,(await L.parseAsync(await un(cz),'')).scene,m=>W.dress(m,true),S,HS,{cell,high,hard,road:(x,z)=>Math.abs(-z-1.5-.3*Math.sin(x*.4))<.62,edge:(x,z)=>Math.abs(-z-1.5-.3*Math.sin(x*.4))<1.05,extra:()=>traffic.map(o=>{o.getWorldPosition(cp3);return[cp3.x,cp3.z,.13]})});HOME.forEach((h,k)=>fleet.place(k,...h));
+  const cp3=new T.Vector3();fleet=new Fleet(T,(await L.parseAsync(await un(cz),'')).scene,m=>W.dress(m,true),S,HS,{cell,high,hard,road:(x,z)=>Math.abs(-z-1.5-.3*Math.sin(x*.4))<.62||roadDist(x,z)<.42,edge:(x,z)=>Math.abs(-z-1.5-.3*Math.sin(x*.4))<1.05,extra:()=>traffic.map(o=>{o.getWorldPosition(cp3);return[cp3.x,cp3.z,.13]})});HOME.forEach((h,k)=>fleet.place(k,...h));
   W.shade([...fleet.list.map(c=>c.g),...puffs,...shy,...small]);size();mode();$('go').disabled=false;$('go').textContent='Start walking';window.ready=true;
 })().catch(e=>{console.error(e);$('go').textContent='Could not load. Reopen the page.'});
 document.fonts?.ready.then(()=>{if(me)label(me);others.forEach(label)});

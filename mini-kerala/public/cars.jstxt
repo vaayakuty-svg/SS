@@ -41,17 +41,19 @@ export class Fleet{
     for(const o of this.list)if(o!==c)for(const f of[o.I.nose*s,o.I.tail*s])for(const l of[-o.I.hw*s,o.I.hw*s]){const dx=o.x+Math.sin(o.a)*f+Math.cos(o.a)*l-x,dz=o.z+Math.cos(o.a)*f-Math.sin(o.a)*l-z,F=dx*S+dz*C,Q=dx*C-dz*S;if(F<c.I.nose*s&&F>c.I.tail*s&&Math.abs(Q)<h)n++}
     return n}
   // gas -1..1 (negative brakes, then reverses), turn -1 left .. 1 right
-  drive(c,gas,turn,d){const road=this.w.road(c.x,c.z),top=road?2.9:1.5;let v=c.v;c.brake=gas<-.1&&v>.05;
+  drive(c,gas,turn,d){const road=this.w.road(c.x,c.z),top=(road?2.9:1.5)*(1+Math.min(0,c.pi)*.7);let v=c.v;c.brake=gas<-.1&&v>.05;
     if(gas>.05)v+=(v<0?5:1.9*(1-Math.max(0,v)/top))*gas*d;else if(gas<-.05)v+=(v>0?5:1.6*(1+v/.95))*gas*d;else v-=Math.sign(v)*Math.min(Math.abs(v),.9*d);
-    if(v>top)v=Math.max(top,v-3*d);c.v=v=lim(v,-.95,2.9);const want=-turn*.62/(1+Math.abs(v)*.6);c.st+=(want-c.st)*Math.min(1,d*7);
+    if(v>top)v=Math.max(top,v-3*d);c.v=v=lim(v,-.95,2.9);const want=-turn*.76/(1+Math.max(0,Math.abs(v)-.5));c.st+=(want-c.st)*Math.min(1,d*7);
     const n=Math.max(1,Math.ceil(Math.abs(v)*d/.03)),t=d/n,H=c.L/2;c.hit=false;
-    for(let i=0;i<n;i++){const now=this.bad(c,c.x,c.z,c.a),go=k=>{const a=c.a+k*c.v/c.L*Math.tan(c.st)*t,x=c.x-Math.sin(c.a)*H+Math.sin(c.a)*c.v*t+Math.sin(a)*H,z=c.z-Math.cos(c.a)*H+Math.cos(c.a)*c.v*t+Math.cos(a)*H;if(this.bad(c,x,z,a)>now)return false;c.x=x;c.z=z;c.a=ang(a);return true};
-      if(Math.abs(c.v)<.002)break;if(go(1)||go(0)&&(c.v*=.97,1)||go(-.5)&&(c.v*=.9,1))continue;c.hit=Math.abs(c.v)>.8;c.v*=-.18;break}
+    for(let i=0;i<n;i++){const now=this.bad(c,c.x,c.z,c.a),go=(k,r=0,o=0)=>{const a=c.a+k*c.v/c.L*Math.tan(c.st)*t+r,x=c.x-Math.sin(c.a)*H+Math.sin(c.a)*c.v*t+Math.sin(a)*H+Math.cos(c.a)*o,z=c.z-Math.cos(c.a)*H+Math.cos(c.a)*c.v*t+Math.cos(a)*H-Math.sin(c.a)*o;if(this.bad(c,x,z,a)>now)return false;c.x=x;c.z=z;c.a=ang(a);return true};
+      if(Math.abs(c.v)<.002)break;if(go(1)||go(0)&&(c.v*=.97,1)||go(-.5)&&(c.v*=.9,1))continue;
+      // scraping along a kerb or a wall: slide off it instead of sticking
+      const e=c.st>=0?1:-1;if([[1,.02,.008],[1,.04,.015],[0,.0,.015],[-1,.02,-.008],[-1,.04,-.015],[1,.06,-.01],[-1,.06,.01]].some(([k,r,o])=>go(k>0?.5:0,k*e*r,e*o))){c.v*=.97;continue}c.hit=Math.abs(c.v)>.8;c.v*=-.18;break}
     c.tx=c.x;c.tz=c.z;c.ta=c.a}
   // every frame: glide towards what the driver sent, stand on the ground, roll the wheels
   tick(d,mine,time,now,drivers,high){for(const c of this.list){const s=this.s,ox=c.x,oz=c.z,oa=c.a;
       if(c!==mine){const g=Math.min(.22,Math.max(0,now-c.at)),k=Math.min(1,d*9);c.x+=(c.tx+c.vx*g-c.x)*k;c.z+=(c.tz+c.vz*g-c.z)*k;c.a=ang(c.a+ang(c.ta-c.a)*k);if(now-c.at>.35)c.vx=c.vz=0;
-        const m=((c.x-ox)*Math.sin(c.a)+(c.z-oz)*Math.cos(c.a)),v=m/Math.max(d,.001);c.brake=v<c.v-.012*60*d&&v>.1;c.v+=(v-c.v)*Math.min(1,d*8);const q=Math.abs(m)>.002?lim(Math.atan(c.L*ang(c.a-oa)/m),-.6,.6):c.st;c.st+=(q-c.st)*Math.min(1,d*5)}
+        const m=((c.x-ox)*Math.sin(c.a)+(c.z-oz)*Math.cos(c.a)),v=m/Math.max(d,.001);c.brake=v<c.v-.012*60*d&&v>.1;c.v+=(v-c.v)*Math.min(1,d*8);const q=Math.abs(m)>.002?lim(Math.atan(c.L*ang(c.a-oa)/m),-.76,.76):c.st;c.st+=(q-c.st)*Math.min(1,d*5)}
       const S=Math.sin(c.a),C=Math.cos(c.a),F=c.I.ax*s,W=c.I.wx*s,h=(f,l)=>high(c.x+S*f+C*l,c.z+C*f-S*l,c.y),a=h(F,W),b=h(F,-W),e=h(-F,W),f=h(-F,-W),k=c.fresh?1:Math.min(1,d*12);c.fresh=false;
       c.y+=((a+b+e+f)/4-c.y)*k;c.pi+=(-Math.atan2((a+b-e-f)/2,2*F)-c.pi)*k;c.ro+=(Math.atan2((a+e-b-f)/2,2*W)-c.ro)*k;c.g.position.set(c.x,c.y,c.z);c.g.rotation.set(c.pi,c.a,c.ro);c.g.updateMatrixWorld();
       c.steer(c.st);for(const w of c.spin)w.rotation.x+=c.v*d/(c.I.r*s);
