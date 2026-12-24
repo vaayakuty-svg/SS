@@ -7,17 +7,18 @@ import orbit from '../public/three/controls/OrbitControls.jstxt';
 import gltf from '../public/three/loaders/GLTFLoader.jstxt';
 import person from '../public/person.glb.gz';
 import world from '../public/world.jstxt';
+import roads from '../public/roads.jstxt';
 import cars from '../public/cars.glb.gz';
 import carjs from '../public/cars.jstxt';
 import solid from '../public/solid.bin';
 import buf from '../public/three/utils/BufferGeometryUtils.jstxt';
 const JS = 'text/javascript; charset=utf-8', BIN = 'application/octet-stream';
-const VERSION = '6';   // raise together with ?v= in index.html whenever a file changes
+const VERSION = '7';   // raise together with ?v= in index.html whenever a file changes
 const FILES = {
   '/': [page, 'text/html; charset=utf-8'], '/kerala.glb.gz': [model, BIN], '/ground.bin': [ground, BIN],
   '/three/three.module.min.js': [three, JS], '/three/controls/OrbitControls.js': [orbit, JS], '/three/loaders/GLTFLoader.js': [gltf, JS],
   '/person.glb.gz': [person, BIN], '/world.js': [world, JS],
-  '/cars.glb.gz': [cars, BIN], '/cars.js': [carjs, JS], '/solid.bin': [solid, BIN], '/three/utils/BufferGeometryUtils.js': [buf, JS],
+  '/cars.glb.gz': [cars, BIN], '/cars.js': [carjs, JS], '/roads.js': [roads, JS], '/solid.bin': [solid, BIN], '/three/utils/BufferGeometryUtils.js': [buf, JS],
 };
 const MAX = 24, STALE = 20000, PHRASES = 4, COLORS = 6, SEATS = 4;
 const HOME = [{ x: -1.6, z: -0.32, a: 3.14 }, { x: -0.25, z: -0.36, a: 3.14 }];   // where the cars are parked; same as HOME in index.html
