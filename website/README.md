@@ -9,3 +9,7 @@ Interactive 3D site for the shop: orbit the model, open the roof, step inside ea
 No build step. Run locally with `python3 -m http.server` in this folder, then open http://localhost:8000. To put it online, upload this folder to any static host.
 
 Three.js r180 is included in `vendor/` (MIT licence).
+
+## Live site
+
+https://gripco.pages.dev (Cloudflare Pages). After a change, run `./deploy-cloudflare.sh` to update it.
